@@ -485,7 +485,7 @@ function viewReview(s){
     }).join('')+'</div>';
   } else if(UI.review==='essay' || UI.review==='short'){
     const arr = UI.review==='essay' ? s.essays : s.short;
-    body = '<div class="list">'+arr.map((q,i)=>'<div class="item"><div class="q"'+dirOf(q.q)+'>'+(i+1)+'. '+esc(q.q)+'</div>'+
+    body = '<div class="list">'+arr.map((q,i)=>'<div class="item" id="q-'+q.id+'"><div class="q"'+dirOf(q.q)+'>'+(i+1)+'. '+esc(q.q)+'</div>'+
       '<div class="a">'+(q.answer||[]).map(a=>'<p'+dirOf(a)+'>'+esc(a)+'</p>').join('')+'</div></div>').join('')+'</div>';
   } else {
     const arr = s.open||[];
