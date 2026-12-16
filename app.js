@@ -654,7 +654,7 @@ function render(){
     CUR = null;
     app.innerHTML = viewHome()+navBar('home');
   }
-  window.scrollTo({top:0,behavior:'instant'});
+  if(!KEEP_SCROLL) window.scrollTo({top:0,behavior:'instant'});
   tickTimer();
 }
 
@@ -674,7 +674,36 @@ function tickTimer(){
   };
   paint(); TICK = setInterval(paint, 1000);
 }
-function rerender(){ render(); }
+let KEEP_SCROLL = false;
+
+function scrollAnchor(){
+  const y = window.scrollY;
+  let best = null, bt = -1e9;
+  document.querySelectorAll('#app [id]').forEach(el=>{
+    const t = el.getBoundingClientRect().top;
+    if(t <= 130 && t > bt){ bt = t; best = el; }
+  });
+  return { id: best ? best.id : null, top: bt, y: y };
+}
+function restoreScroll(a){
+  if(!a) return;
+  if(a.id){
+    const el = document.getElementById(a.id);
+    if(el){
+      const t = el.getBoundingClientRect().top;
+      window.scrollTo({ top: Math.max(0, window.scrollY + (t - a.top)), behavior:'instant' });
+      return;
+    }
+  }
+  window.scrollTo({ top: a.y, behavior:'instant' });
+}
+function rerender(keep){
+  if(!keep){ render(); return; }
+  const a = scrollAnchor();
+  KEEP_SCROLL = true;
+  try { render(); } finally { KEEP_SCROLL = false; }
+  restoreScroll(a);
+}
 
 document.addEventListener('click', (e)=>{
   const el = e.target.closest('[data-tab],[data-back],[data-close],[data-tm],[data-rv],[data-read],[data-check],[data-grade],[data-open],[data-hint],[data-pick],[data-qprev],[data-qnext],[data-qsubmit],[data-qhint],[data-restart],[data-qa],[data-len],[data-chq],[data-jump],[data-up],[data-dn],[data-fixstart],[data-plan],[data-preset]');
@@ -686,13 +715,13 @@ document.addEventListener('click', (e)=>{
   if(d.back){ go('#/'); return; }
   if(d.close){ go('#/s/'+s.id); return; }
   if(d.qa){ go('#/s/'+s.id+'/review'); return; }
-  if(d.tm){ UI.termsMode = d.tm; rerender(); return; }
-  if(d.rv){ UI.review = d.rv; rerender(); return; }
+  if(d.tm){ UI.termsMode = d.tm; rerender(true); return; }
+  if(d.rv){ UI.review = d.rv; rerender(true); return; }
 
   if(d.read && s){
     const p = prog(s.id); const i = p.read.indexOf(d.read);
     if(i>=0) p.read.splice(i,1); else p.read.push(d.read);
-    save(); rerender(); return;
+    save(); rerender(true); return;
   }
 
   if(d.check){
@@ -720,11 +749,11 @@ document.addEventListener('click', (e)=>{
     const card = due[0].t; const ok = d.grade==='1';
     const prev = p.terms[card.id] || {box:0,right:0,wrong:0};
     p.terms[card.id] = { box: ok?Math.min(3,prev.box+1):0, right:prev.right+(ok?1:0), wrong:prev.wrong+(ok?0:1) };
-    save(); rerender(); return;
+    save(); rerender(true); return;
   }
 
-  if(d.open){ UI.openId[d.open] = !UI.openId[d.open]; rerender(); return; }
-  if(d.hint){ UI.openId[d.hint+'-hint'] = !UI.openId[d.hint+'-hint']; rerender(); return; }
+  if(d.open){ UI.openId[d.open] = !UI.openId[d.open]; rerender(true); return; }
+  if(d.hint){ UI.openId[d.hint+'-hint'] = !UI.openId[d.hint+'-hint']; rerender(true); return; }
 
   if(d.jump){ const el2 = document.getElementById(d.jump); if(el2){ const sb = document.querySelector('.sbar'), ch = document.querySelector('.chips'); const off = (sb?sb.offsetHeight:0) + (ch?ch.offsetHeight:0) + 10; const y = el2.getBoundingClientRect().top + window.pageYOffset - off; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); } return; }
   if(d.chq && s){ startQuiz(s, 9999, Number(d.chq)); return; }
@@ -737,18 +766,18 @@ document.addEventListener('click', (e)=>{
     const to = d.up!==undefined ? pos-1 : pos+1;
     if(to<0 || to>=arr.length) return;
     const tmp = arr[pos]; arr[pos] = arr[to]; arr[to] = tmp;
-    st.answers[st.index] = arr.slice(); rerender(); return;
+    st.answers[st.index] = arr.slice(); rerender(true); return;
   }
   if(d.preset && s){ startPreset(s); return; }
   if(d.len && s){ startQuiz(s, Number(d.len)); return; }
   if(d.pick && s){
     const st = QS[s.id]; if(!st) return;
     st.answers[st.index] = Number(d.pick);
-    rerender(); return;
+    rerender(true); return;
   }
-  if(d.qhint && s){ const st=QS[s.id]; st.hint=!st.hint; rerender(); return; }
-  if(d.qprev && s){ const st=QS[s.id]; st.index=Math.max(0,st.index-1); st.hint=false; rerender(); return; }
-  if(d.qnext && s){ const st=QS[s.id]; st.index=Math.min(s.mcq.length-1,st.index+1); st.hint=false; rerender(); return; }
+  if(d.qhint && s){ const st=QS[s.id]; st.hint=!st.hint; rerender(true); return; }
+  if(d.qprev && s){ const st=QS[s.id]; st.index=Math.max(0,st.index-1); st.hint=false; rerender(true); return; }
+  if(d.qnext && s){ const st=QS[s.id]; st.index=Math.min(s.mcq.length-1,st.index+1); st.hint=false; rerender(true); return; }
   if(d.qsubmit && s){ submitQuiz(s); return; }
   if(d.restart && s){
     const len = QS[s.id] ? QS[s.id].list.length : 20;
@@ -765,7 +794,7 @@ document.addEventListener('change', (e)=>{
   const arr = Array.isArray(st.answers[st.index]) ? st.answers[st.index].slice() : q.pairs.map(()=>null);
   arr[i] = v < 0 ? null : v;
   st.answers[st.index] = arr.every(x=>x==null) ? null : arr;
-  rerender();
+  rerender(true);
 });
 
 document.addEventListener('input', (e)=>{
