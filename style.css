@@ -14,7 +14,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
     margin: 0; background: var(--page); color: var(--ink);
-    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Kufi Arabic", "Helvetica Neue", Arial, sans-serif;
+    font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
     font-size: 16px; line-height: 1.85;
 }
 .app { max-width: 760px; margin: 0 auto; padding: 20px 18px 64px; }
