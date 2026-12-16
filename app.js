@@ -937,8 +937,8 @@ document.addEventListener('click', (e)=>{
   if(d.hint){ UI.openId[d.hint+'-hint'] = !UI.openId[d.hint+'-hint']; rerender(true); return; }
 
   if(d.jump){ const el2 = document.getElementById(d.jump); if(el2){ const sb = document.querySelector('.sbar'), ch = document.querySelector('.chips'); const off = (sb?sb.offsetHeight:0) + (ch?ch.offsetHeight:0) + 10; const y = el2.getBoundingClientRect().top + window.pageYOffset - off; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); } return; }
-  if(d.chq && s){ startQuiz(s, 9999, Number(d.chq)); return; }
-  if(d.fixstart && s){ startQuiz(s, 9999, null, wrongQuestions(s)); return; }
+  if(d.chq && s){ startQuiz(s, 9999, Number(d.chq)); go('#/s/'+s.id+'/quiz'); return; }
+  if(d.fixstart && s){ startQuiz(s, 9999, null, wrongQuestions(s)); go('#/s/'+s.id+'/quiz'); return; }
   if(d.plan){ const pv=d.plan.split(':'); const ps=byId(pv[0]); if(ps){ QS[ps.id]=null; startQuiz(ps, 9999, Number(pv[1])); go('#/s/'+ps.id+'/quiz'); } return; }
   if((d.up!==undefined || d.dn!==undefined) && s){
     const st = QS[s.id]; if(!st) return;
