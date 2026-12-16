@@ -81,6 +81,44 @@ function greeting(){ const h=new Date().getHours(); return h<12?'صباح الخ
 function go(hash){ location.hash = hash; }
 
 /* ================= HOME ================= */
+const NAV = [
+ ['home','الرئيسية','#/','M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5'],
+ ['today','خطتي النهاردة','#/today','M7 3v3M17 3v3M3.5 8.5h17M4.5 5.5h15a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1z'],
+ ['subjects','المواد','#/subjects','M4 5.5h6.5V19H4zM13.5 5.5H20V19h-6.5z'],
+ ['progress','تقدمي','#/progress','M4 19V9M10 19V5M16 19v-7M20 19H3']
+];
+function navBar(active){
+  return '<nav class="navb">'+NAV.map(([k,label,href,d])=>
+    '<a class="nvi'+(k===active?' on':'')+'" href="'+href+'">'+
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'+
+      '<span>'+label+'</span></a>').join('')+'</nav>';
+}
+function viewSubjects(){
+  const cards = DATA.map(s=>{
+    const p = prog(s.id), m = Math.round(s.sections.reduce((a,sec)=>a+mastery(s,sec),0)/s.sections.length)||0;
+    return '<a class="subcard" href="#/s/'+s.id+'" style="--c:'+(COLORS[s.id]||'#8E6FFF')+'">'+
+      '<div class="sc-top"><b>'+esc(s.title)+'</b><span>'+cdHtml(daysLeft(s.exam),true)+'</span></div>'+
+      '<div class="sc-meta">'+s.sections.length+' فصل · '+s.mcq.length+' سؤال · '+s.terms.length+' مصطلح</div>'+
+      '<div class="sc-bar"><i style="width:'+m+'%"></i></div>'+
+      '<div class="sc-foot"><span>إتقانك '+m+'%</span>'+(p.wrong&&p.wrong.length?'<span class="sc-warn">'+p.wrong.length+' غلطة مستنية</span>':'')+'</div></a>';
+  }).join('');
+  return '<div class="screen"><div class="top"><div><span class="hi-sub">كل موادك</span><h1 class="hi-name">المواد</h1></div></div>'+cards+'</div>';
+}
+function viewProgress(){
+  const rows = DATA.map(s=>{
+    const p = prog(s.id);
+    const m = Math.round(s.sections.reduce((a,sec)=>a+mastery(s,sec),0)/s.sections.length)||0;
+    const chs = s.sections.map(sec=>{
+      const cm = mastery(s,sec);
+      return '<div class="prow"><span class="pt">'+esc(sec.title)+'</span><span class="pb"><i style="width:'+cm+'%"></i></span><b>'+(cm?cm+'%':'—')+'</b></div>';
+    }).join('');
+    return '<div class="pcard" style="--c:'+(COLORS[s.id]||'#8E6FFF')+'"><div class="pc-top"><b>'+esc(s.title)+'</b><span>'+(p.mcq&&p.mcq.best?('أحسن درجة '+p.mcq.best):'لسه مبدأتش')+'</span></div>'+
+      '<div class="pc-stats"><span>إتقان '+m+'%</span><span>'+(p.wrong?p.wrong.length:0)+' غلطة</span><span>'+termsKnown(s)+' مصطلح متحفظ</span></div>'+chs+'</div>';
+  }).join('');
+  return '<div class="screen"><div class="top"><div><span class="hi-sub">صورة سريعة</span><h1 class="hi-name">تقدمي</h1></div>'+
+    '<div class="streak"><b>'+streak()+'</b><i>يوم ورا يوم</i></div></div>'+
+    '<p class="small">الإتقان محسوب من إجاباتك الصح والغلط على أسئلة كل فصل، مش من عدد اللي قريته.</p>'+rows+'</div>';
+}
 function planMeta(){ if(!P.__plan){ P.__plan = {start: todayKey()}; save(); } return P.__plan; }
 function planDay(){
   const s0 = new Date(planMeta().start + 'T00:00:00');
@@ -274,7 +312,11 @@ function viewLearn(s){
       const basics = pt.id==='theory' && nn<=2 ? '<span class="basictag">أساسيات · مش من محاور الدكتور</span>' : '';
       return '<div class="chap" id="ch-'+nn+'"><div class="sec-head"><div class="n">'+nn+'</div><h2>'+esc(sec.title)+'</h2></div>'+basics+
         '<div class="chapmeta">'+sec.chunks.length+' جزء · '+tm+' مصطلح · '+qs+' سؤال'+(m?' · إتقانك '+m+'%':'')+'</div>'+
-        (qs?'<button class="btn ghost chq" data-chq="'+nn+'">اختبر الفصل ('+qs+' سؤال)</button>':'')+chunks+'</div>';
+        (qs?'<button class="btn ghost chq" data-chq="'+nn+'">اختبر الفصل ('+qs+' سؤال)</button>':'')+chunks+
+        '<div class="chapnav">'+
+          (nn>1?'<button class="btn ghost" data-jump="ch-'+(nn-1)+'">→ الفصل السابق</button>':'<span></span>')+
+          (nn<s.sections.length?'<button class="btn primary" data-jump="ch-'+(nn+1)+'">الفصل التالي ←</button>':'<span></span>')+
+        '</div></div>';
     }).join('');
     return '<div class="part">'+head+exs+chs+'</div>';
   }).join('');
@@ -515,6 +557,7 @@ function viewResult(s, st){
     (q.why?'<p class="wy">'+esc(q.why)+'</p>':'')+'</div>').join('');
   const left = wrongIds(s).length;
   return '<div class="screen" style="'+vars(s.id)+'">'+
+    '<div class="sbar"><button class="iconbtn" data-back="1">→</button><div class="tt">'+esc(s.title)+' · النتيجة</div><div style="width:42px"></div></div>'+
     '<div class="result"><div class="scorewrap celebrate">'+
       '<svg width="214" height="214" viewBox="0 0 214 214"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">'+
       '<stop offset="0%" stop-color="#8E6FFF"/><stop offset="100%" stop-color="'+(COLORS[s.id]||'#4AD6FF')+'"/></linearGradient></defs>'+
@@ -556,15 +599,18 @@ let CUR = null;
 function render(){
   const raw = location.hash.replace(/^#\/?/,'');
   const parts = raw.split('/').filter(Boolean);
-  if(parts[0]==='today'){ CUR=null; app.innerHTML = viewToday(); window.scrollTo({top:0,behavior:'instant'}); return; }
+  let nav='home';
+  if(parts[0]==='today'){ CUR=null; app.innerHTML = viewToday()+navBar('today'); window.scrollTo({top:0,behavior:'instant'}); return; }
+  if(parts[0]==='subjects'){ CUR=null; app.innerHTML = viewSubjects()+navBar('subjects'); window.scrollTo({top:0,behavior:'instant'}); return; }
+  if(parts[0]==='progress'){ CUR=null; app.innerHTML = viewProgress()+navBar('progress'); window.scrollTo({top:0,behavior:'instant'}); return; }
   if(parts[0]==='s' && parts[1] && byId(parts[1])){
     const s = byId(parts[1]); CUR = s.id;
     const tab = parts[2] || 'learn';
-    app.innerHTML = viewSubject(s, tab);
+    app.innerHTML = viewSubject(s, tab)+navBar(tab==='quiz'?'subjects':(tab==='learn'?'subjects':'subjects'));
     if(tab==='quiz' && QS[s.id] && QS[s.id].submitted) countUp();
   } else {
     CUR = null;
-    app.innerHTML = viewHome();
+    app.innerHTML = viewHome()+navBar('home');
   }
   window.scrollTo({top:0,behavior:'instant'});
 }
