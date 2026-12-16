@@ -289,6 +289,26 @@ function exBlock(s){
     (e.code?'<pre class="excode" dir="ltr">'+esc(e.code)+'</pre>':'')+
     '</div>').join('')+'</div>';
 }
+function partBody(s, sec, ci, base, p){
+  const c = sec.chunks[ci]; if(!c) return '';
+  const next = sec.chunks[ci+1];
+  return chunkHtml(s, c, ci+1, p) +
+    (next ? '<button class="btn ghost pnext" data-pnext="'+next.id+'" data-ch="'+sec.__n+'">الجزء اللي بعده ←</button>' : '');
+}
+function chunkBase(s, nn){
+  let base = 0;
+  for(let i=0;i<nn-1;i++){ const x = s.sections[i]; if(x) base += x.chunks.length; }
+  return base;
+}
+function centerPTab(strip, act, smooth){
+  if(!strip || !act) return;
+  const r = act.getBoundingClientRect(), sr = strip.getBoundingClientRect();
+  const left = strip.scrollLeft + (r.left - sr.left) - (strip.clientWidth - act.offsetWidth)/2;
+  strip.scrollTo({left: Math.max(0, left), behavior: smooth ? 'smooth' : 'instant'});
+}
+function centerPTabs(){
+  document.querySelectorAll('.ptabs').forEach(strip=>centerPTab(strip, strip.querySelector('.ptab.on'), false));
+}
 function viewLearn(s){
   const p = prog(s.id);
   const parts = s.parts || [{id:'all', title:'', sub:'', chs:s.sections.map((x,k)=>k+1)}];
@@ -308,13 +328,39 @@ function viewLearn(s){
     const exs = pt.id==='practical' ? exBlock(s) : '';
     const chs = (pt.chs||[]).map((nn,ix)=>{
       const sec = chByN(nn); if(!sec) return '';
-      const chunks = sec.chunks.map(c=>{ n++; return chunkHtml(s, c, n, p); }).join('');
+      const base = n; n += sec.chunks.length;
+      sec.__n = nn;
       const qs = s.mcq.filter(q=>q.sec===nn).length;
       const tm = s.terms.filter(x=>x.sec===nn).length;
       const m = mastery(s, sec);
+      const key = 'ch-'+nn;
+      UI.grpSel = UI.grpSel || {};
+      const groups = [];
+      for(let i=0;i<sec.chunks.length;i+=5) groups.push(sec.chunks.slice(i,i+5));
+      const gSel = Math.min(Number(UI.grpSel[key]||0), Math.max(0,groups.length-1));
+      const grpBtns = '<div class="pgroups">'+groups.map((g,gi)=>{
+        const readN = g.filter(c=>p.read.indexOf(c.id)>=0).length;
+        const first = gi*5 + 1, last = gi*5 + g.length;
+        return '<button class="pgroup'+(gi===gSel?' on':'')+'" data-grp="'+gi+'" data-ch="'+nn+'">'+
+          '<b>الأجزاء '+first+'-'+last+'</b><i>'+readN+' من '+g.length+' مقروء</i></button>';
+      }).join('')+'</div>';
+      let strip = '', body = '';
+      if(UI.grpOpen && UI.grpOpen[key]){
+        const g = groups[gSel] || [];
+        const selId = (g.some(c=>c.id===UI.chunkSel[key]) ? UI.chunkSel[key] : (g[0] && g[0].id));
+        const gStart = gSel*5;
+        strip = '<div class="ptabs">'+g.map((c,gi)=>{
+          const isRead = p.read.indexOf(c.id)>=0;
+          return '<button class="ptab'+(c.id===selId?' on':'')+(isRead?' rd':'')+'" data-ptab="'+c.id+'" data-ch="'+nn+'" aria-label="جزء '+(gStart+gi+1)+'"><span>'+(gStart+gi+1)+'</span>'+(isRead?'<i>✓</i>':'')+'</button>';
+        }).join('')+'</div>';
+        const ci = Math.max(0, sec.chunks.findIndex(c=>c.id===selId));
+        body = '<div class="ptbody">'+partBody(s, sec, ci, base, p)+'</div>';
+      }
+      const chunks = grpBtns + strip + body;
       return '<div class="chap" id="ch-'+nn+'"><div class="sec-head"><div class="n">'+(ix+1)+'</div><h2>'+esc(sec.title)+'</h2></div>'+
         '<div class="chapmeta">'+sec.chunks.length+' جزء · '+tm+' مصطلح · '+qs+' سؤال'+(m?' · إتقانك '+m+'%':'')+'</div>'+
-        (qs?'<button class="btn ghost chq" data-chq="'+nn+'">اختبر الفصل ('+qs+' سؤال)</button>':'')+chunks+
+        chunks+
+        (qs?'<button class="btn primary chq" data-chq="'+nn+'">اختبر الفصل ('+qs+' سؤال)</button>':'')+
         '<div class="chapnav">'+
           (nn>1?'<button class="btn ghost" data-jump="ch-'+(nn-1)+'">→ الفصل السابق</button>':'<span></span>')+
           (nn<s.sections.length?'<button class="btn primary" data-jump="ch-'+(nn+1)+'">الفصل التالي ←</button>':'<span></span>')+
@@ -655,6 +701,7 @@ function render(){
     app.innerHTML = viewHome()+navBar('home');
   }
   if(!KEEP_SCROLL) window.scrollTo({top:0,behavior:'instant'});
+  centerPTabs();
   tickTimer();
 }
 
@@ -706,7 +753,7 @@ function rerender(keep){
 }
 
 document.addEventListener('click', (e)=>{
-  const el = e.target.closest('[data-tab],[data-back],[data-close],[data-tm],[data-rv],[data-read],[data-check],[data-grade],[data-open],[data-hint],[data-pick],[data-qprev],[data-qnext],[data-qsubmit],[data-qhint],[data-restart],[data-qa],[data-len],[data-chq],[data-jump],[data-up],[data-dn],[data-fixstart],[data-plan],[data-preset]');
+  const el = e.target.closest('[data-tab],[data-back],[data-close],[data-tm],[data-rv],[data-read],[data-check],[data-grade],[data-open],[data-hint],[data-pick],[data-qprev],[data-qnext],[data-qsubmit],[data-qhint],[data-restart],[data-qa],[data-len],[data-chq],[data-jump],[data-up],[data-dn],[data-fixstart],[data-plan],[data-preset],[data-ptab],[data-pnext],[data-grp]');
   if(!el) return;
   const d = el.dataset;
   const s = CUR ? byId(CUR) : null;
@@ -752,6 +799,56 @@ document.addEventListener('click', (e)=>{
     save(); rerender(true); return;
   }
 
+  if(d.grp && s){
+    const chap = el.closest('.chap');
+    const nn = Number(d.ch);
+    const key = 'ch-'+nn;
+    UI.grpSel = UI.grpSel || {}; UI.grpOpen = UI.grpOpen || {}; UI.chunkSel = UI.chunkSel || {};
+    const gi = Number(d.grp);
+    const sameOpen = UI.grpOpen[key] && Number(UI.grpSel[key]||0)===gi;
+    UI.grpOpen[key] = !sameOpen;
+    UI.grpSel[key] = gi;
+    const sec3 = s.sections[nn-1];
+    if(sec3){
+      const first = sec3.chunks[gi*5];
+      if(first) UI.chunkSel[key] = first.id;
+    }
+    const y0 = window.scrollY;
+    rerender(true);
+    window.scrollTo({top:y0,behavior:'instant'});
+    return;
+  }
+  if((d.ptab || d.pnext) && s){
+    const target = d.ptab || d.pnext;
+    const chap = el.closest('.chap');
+    const nn = Number(d.ch || (chap && chap.id.replace('ch-','')));
+    const sec2 = s.sections[nn-1];
+    if(!sec2) return;
+    const ci = sec2.chunks.findIndex(c=>c.id===target);
+    if(ci < 0) return;
+    UI.chunkSel = UI.chunkSel || {};
+    UI.grpSel = UI.grpSel || {}; UI.grpOpen = UI.grpOpen || {};
+    const gi2 = Math.floor(ci/5);
+    UI.chunkSel['ch-'+nn] = target;
+    sec2.__n = nn;
+    if(Number(UI.grpSel['ch-'+nn]||0) !== gi2 || !UI.grpOpen['ch-'+nn]){
+      UI.grpSel['ch-'+nn] = gi2; UI.grpOpen['ch-'+nn] = true;
+      const yKeep = window.scrollY;
+      rerender(true);
+      window.scrollTo({top:yKeep,behavior:'instant'});
+      return;
+    }
+    UI.grpSel['ch-'+nn] = gi2;
+    if(chap){
+      const body = chap.querySelector('.ptbody');
+      if(body) body.innerHTML = partBody(s, sec2, ci, chunkBase(s, nn), prog(s.id));
+      chap.querySelectorAll('[data-ptab]').forEach(t=>t.classList.toggle('on', t.dataset.ptab===target));
+      const strip = chap.querySelector('.ptabs');
+      const act = chap.querySelector('[data-ptab="'+target+'"]');
+      centerPTab(strip, act, true);
+    }
+    return;
+  }
   if(d.open){ UI.openId[d.open] = !UI.openId[d.open]; rerender(true); return; }
   if(d.hint){ UI.openId[d.hint+'-hint'] = !UI.openId[d.hint+'-hint']; rerender(true); return; }
 
