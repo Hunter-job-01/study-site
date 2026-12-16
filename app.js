@@ -18,6 +18,7 @@ function prog(id){
   const p = P[id];
   p.read = p.read || []; p.terms = p.terms || {}; p.essay = p.essay || [];
   p.mcq = p.mcq || {best:0,total:0,last:null,attempts:0}; p.drafts = p.drafts || {};
+  p.hist = p.hist || {}; p.wrong = p.wrong || [];
   return p;
 }
 function meta(){ if(!P.__meta) P.__meta = { days:[], last:null }; return P.__meta; }
@@ -80,6 +81,51 @@ function greeting(){ const h=new Date().getHours(); return h<12?'صباح الخ
 function go(hash){ location.hash = hash; }
 
 /* ================= HOME ================= */
+function planMeta(){ if(!P.__plan){ P.__plan = {start: todayKey()}; save(); } return P.__plan; }
+function planDay(){
+  const s0 = new Date(planMeta().start + 'T00:00:00');
+  const now = new Date(todayKey() + 'T00:00:00');
+  return Math.max(0, Math.round((now - s0)/86400000));
+}
+function subjectPlan(s){
+  const days = Math.max(1, daysLeft(s.exam));
+  const chs = s.sections.slice().sort((a,b)=>mastery(s,a)-mastery(s,b));
+  const per = Math.max(1, Math.ceil(chs.length/days));
+  const out = [];
+  for(let d=0; d<days; d++) out.push(chs.slice(d*per, (d+1)*per));
+  return out;
+}
+function todayItems(){
+  const subs = DATA.filter(s=>daysLeft(s.exam)>=0);
+  const items = [];
+  subs.forEach(s=>{
+    const pl = subjectPlan(s);
+    const d = Math.min(planDay(), pl.length-1);
+    const chs = pl[d] || [];
+    if(chs.length) items.push({s:s, chs:chs, qn:12});
+  });
+  items.sort((a,b)=>new Date(a.s.exam)-new Date(b.s.exam));
+  items.forEach((it,i)=>{ it.qn = i===0 ? 25 : (i===1 ? 20 : 12); });
+  return items;
+}
+function viewToday(){
+  const items = todayItems();
+  const body = items.length ? items.map(it=>{
+    const secs = it.chs.map(c=>it.s.sections.indexOf(c)+1);
+    return '<div class="tcard" style="border-color:'+(COLORS[it.s.id]||'#8E6FFF')+'33">'+
+      '<div class="th2"><span class="dot" style="background:'+(COLORS[it.s.id]||'#8E6FFF')+'"></span>'+esc(it.s.title)+'</div>'+
+      '<div class="tsub">'+it.chs.map(c=>esc(c.title)).join(' · ')+'</div>'+
+      '<div class="tmeta">'+it.chs.length+' فصل · '+it.qn+' سؤال · امتحانك '+cdHtml(daysLeft(it.s.exam),true)+'</div>'+
+      '<div class="row2"><a class="btn ghost" href="#/s/'+it.s.id+'">افتح الشرح</a>'+
+        '<button class="btn primary" data-plan="'+it.s.id+':'+secs[0]+'">ابدأ أسئلة الفصل</button></div></div>';
+  }).join('') : '<div class="empty"><h3>مفيش امتحانات جاية</h3><p>الخطة بتتولد من تاريخ امتحاناتك.</p></div>';
+  return '<div class="screen"><div class="sbar"><button class="iconbtn" data-back="1">→</button>'+
+    '<div class="tt">خطتي النهاردة</div><div style="width:42px"></div></div>'+
+    '<h1 class="fxh">خطتي النهاردة</h1>'+
+    '<p class="small">الخطة ماشية من النهاردة لحد كل امتحان، والامتحان الأقرب واخد أكبر نصيب. الفصول الضعيفة بتتقدم الأول.</p>'+
+    body+'</div>';
+}
+
 function viewHome(){
   const list = ordered();
   const nx = list[0];
@@ -100,10 +146,15 @@ function viewHome(){
         '<div class="bar"><i style="width:'+p+'%"></i></div></div></div></a>';
   }).join('');
 
+  const tp = todayItems();
+  const todayHtml = '<div class="today"><div class="th"><b>خطتي النهاردة</b><a href="#/today">الخطة كلها ←</a></div>'+
+    (tp.length ? tp.map(it=>'<a class="trow" href="#/today"><span class="dot" style="background:'+(COLORS[it.s.id]||'#8E6FFF')+'"></span>'+
+      '<span class="tt2">'+esc(it.s.title)+'</span><span class="tn">'+it.chs.length+' فصل · '+it.qn+' سؤال</span></a>').join('')
+      : '<div class="trow"><span class="tt2">مفيش امتحانات جاية</span></div>')+'</div>';
   return '<div class="screen">'+
     '<div class="top"><div><span class="hi-sub">'+greeting()+'</span><h1 class="hi-name">يا مصطفى</h1></div>'+
       '<div class="streak"><span class="f"><svg width="15" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2s5 4.5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S8.5 9 8.5 11A3.5 3.5 0 0 0 12 14.5" stroke="#FFB020" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6.5-3-6.5" stroke="#FF5470" stroke-width="1.8" stroke-linecap="round"/></svg></span><b>'+streak()+'</b><i>يوم ورا يوم</i></div></div>'+
-    '<a class="next" href="#/s/'+nx.id+'">'+
+    todayHtml+'<a class="next" href="#/s/'+nx.id+'">'+
       '<div class="ringwrap">'+ring(pctOf(nx),66,6,COLORS[nx.id])+'</div>'+
       '<div class="lbl">امتحانك الجاي</div>'+
       '<div class="count">'+cdHtml(d)+'</div>'+
@@ -122,6 +173,7 @@ function tabName(t){ const f=TABS.find(x=>x[0]===t); return f?f[1]:(t==='quiz'?'
 function viewSubject(s, tab){
   tab = tab || 'learn';
   if(tab==='quiz') return viewQuiz(s);
+  if(tab==='fix') return viewFix(s);
   UI.tab = tab;
   markLast(s.id, tab);
   const pct = pctOf(s);
@@ -145,33 +197,90 @@ function viewSubject(s, tab){
       '<div class="cd">'+cdHtml(d)+'</div>'+
       '<div class="stats"><div><b>'+s.mcq.length+'</b>اختيار</div><div><b>'+s.essays.length+'</b>مقالي</div>'+
         '<div><b>'+s.terms.length+'</b>مصطلح</div><div><b>'+(pg.mcq.best||0)+'</b>أحسن درجة</div></div></div>'+
+    (s.examNote?'<div class="exnote"><b>الامتحان بيسأل في إيه</b><p'+dirOf(s.examNote)+'>'+esc(s.examNote)+'</p></div>':'')+
     '<div class="chips">'+chips+'</div>'+
+    (wrongIds(s).length?'<a class="fixcta" href="#/s/'+s.id+'/fix"><b>ذاكر اللي غلطت فيه</b><span>'+wrongIds(s).length+' سؤال مستنيينك</span></a>':'')+
     '<div id="pane">'+body+'</div><div style="height:96px"></div></div>'+cta;
 }
 
 /* ================= LEARN ================= */
+function mastery(s, sec){
+  const h = prog(s.id).hist || {};
+  const qs = s.mcq.filter(q => q.sec === sec.n);
+  let r=0, w=0;
+  qs.forEach(q => { const x = h[q.id]; if(x){ r += x.r||0; w += x.w||0; } });
+  const n = r + w;
+  return n ? Math.round(100*r/n) : 0;
+}
+function chunkHtml(s, c, n, p){
+  const isRead = p.read.indexOf(c.id) >= 0;
+  let body;
+  if(c.why){
+    body = '<div class="k kwhy"><b>ليه ده مهم</b><p'+dirOf(c.why)+'>'+esc(c.why)+'</p></div>'+
+      '<div class="k kcore">'+(c.core||[]).map(x=>'<p'+dirOf(x)+'>'+esc(x)+'</p>').join('')+'</div>'+
+      (c.example ? '<div class="k kex"><b>مثال من حياتك</b><p'+dirOf(c.example)+'>'+esc(c.example)+'</p></div>' : '')+
+      (c.remember ? '<div class="k krem"><b>احفظها</b><span'+dirOf(c.remember)+'>'+esc(c.remember)+'</span></div>' : '')+
+      (c.mistake ? '<div class="k kmis"><b>الغلطة الشائعة</b><p'+dirOf(c.mistake)+'>'+esc(c.mistake)+'</p></div>' : '');
+  } else {
+    body = (c.idea||[]).map(x=>'<p'+dirOf(x)+'>'+esc(x)+'</p>').join('') + (c.example ? '<div class="ex">'+esc(c.example)+'</div>' : '');
+  }
+  const fig = c.fig ? '<figure class="fig">'+c.fig.svg+'<figcaption>'+esc(c.fig.cap)+'</figcaption></figure>' : '';
+  const checks = (c.checks||[]).map(ch=>{
+    const opts = ch.options.map((o,oi)=>'<button class="o" data-check="'+ch.id+'" data-i="'+oi+'" data-correct="'+ch.correct+'" data-why="'+esc(ch.why||'')+'">'+esc(o)+'</button>').join('');
+    return '<div class="chk"><div class="qq"'+dirOf(ch.q)+'>'+esc(ch.q)+'</div>'+opts+'</div>';
+  }).join('');
+  return '<div class="chunk" id="'+c.id+'"><div class="num">جزء '+n+(c.title?' · '+esc(c.title):'')+'</div>'+body+fig+checks+
+    '<div class="qtools"><button class="linkbtn" data-read="'+c.id+'">'+(isRead?'✓ قريته':'علّمه كمقروء')+'</button></div></div>';
+}
+function partOf(s, sec){
+  const parts = s.parts || [{id:'all', title:'', sub:'', chs:s.sections.map((x,k)=>k+1)}];
+  for(const p of parts){ const n = s.sections.indexOf(sec)+1; if((p.chs||[]).indexOf(n)>=0) return p; }
+  return parts[0];
+}
+function exBlock(s){
+  const ex = s.exercises || [];
+  if(!ex.length) return '';
+  return '<div class="exwrap"><div class="exh">التمارين اللي الدكتور قال عليها</div>'+ex.map((e,i)=>
+    '<div class="excard"><div class="ext">'+(i+1)+'. '+esc(e.title)+'</div>'+
+    (e.note?'<div class="exn">'+esc(e.note)+'</div>':'')+
+    (e.task?'<div class="extask">'+esc(e.task)+'</div>':'')+
+    (e.steps||[]).map((st,k)=>'<div class="exstep"><b>خطوة '+(k+1)+'</b><p'+dirOf(st)+'>'+esc(st)+'</p></div>').join('')+
+    (e.code?'<pre class="excode" dir="ltr">'+esc(e.code)+'</pre>':'')+
+    '</div>').join('')+'</div>';
+}
 function viewLearn(s){
   const p = prog(s.id);
+  const parts = s.parts || [{id:'all', title:'', sub:'', chs:s.sections.map((x,k)=>k+1)}];
+  const chByN = n => s.sections[n-1];
+  const toc = '<div class="toc"><div class="toct">المحتوى · '+s.sections.length+' فصول</div>'+
+    parts.map(pt=>'<div class="tocpart">'+esc(pt.title)+(pt.sub?'<i>'+esc(pt.sub)+'</i>':'')+'</div>'+
+      (pt.chs||[]).map(n=>{
+        const sec = chByN(n); if(!sec) return '';
+        const m = mastery(s, sec);
+        return '<button class="tocrow" data-jump="ch-'+n+'"><span class="n">'+n+'</span>'+
+          '<span class="t">'+esc(sec.title)+'</span><span class="m'+(m>=70?' g':'')+'">'+(m?m+'%':'—')+'</span></button>';
+      }).join('')
+    ).join('')+'</div>';
   let n = 0;
-  const secs = s.sections.map((sec,si)=>{
-    const chunks = sec.chunks.map((c)=>{
-      n++;
-      const isRead = p.read.indexOf(c.id) >= 0;
-      const ideas = (c.idea||[]).map(x=>'<p'+dirOf(x)+'>'+esc(x)+'</p>').join('');
-      const ex = c.example ? '<div class="ex">'+esc(c.example)+'</div>' : '';
-      const checks = (c.checks||[]).map(ch=>{
-        const opts = ch.options.map((o,oi)=>'<button class="o" data-check="'+ch.id+'" data-i="'+oi+'" data-correct="'+ch.correct+'" data-why="'+esc(ch.why||'')+'">'+esc(o)+'</button>').join('');
-        return '<div class="chk"><div class="qq"'+dirOf(ch.q)+'>'+esc(ch.q)+'</div>'+opts+'</div>';
-      }).join('');
-      return '<div class="chunk" id="'+c.id+'"><div class="num">جزء '+n+'</div>'+ideas+ex+checks+
-        '<div class="qtools"><button class="linkbtn" data-read="'+c.id+'">'+(isRead?'✓ قريته':'علّمه كمقروء')+'</button></div></div>';
+  const body = parts.map(pt=>{
+    const head = '<div class="parthead"><h2>'+esc(pt.title)+'</h2>'+(pt.sub?'<span>'+esc(pt.sub)+'</span>':'')+'</div>';
+    const exs = pt.id==='practical' ? exBlock(s) : '';
+    const chs = (pt.chs||[]).map(nn=>{
+      const sec = chByN(nn); if(!sec) return '';
+      const chunks = sec.chunks.map(c=>{ n++; return chunkHtml(s, c, n, p); }).join('');
+      const qs = s.mcq.filter(q=>q.sec===nn).length;
+      const tm = s.terms.filter(x=>x.sec===nn).length;
+      const m = mastery(s, sec);
+      const basics = pt.id==='theory' && nn<=2 ? '<span class="basictag">أساسيات · مش من محاور الدكتور</span>' : '';
+      return '<div class="chap" id="ch-'+nn+'"><div class="sec-head"><div class="n">'+nn+'</div><h2>'+esc(sec.title)+'</h2></div>'+basics+
+        '<div class="chapmeta">'+sec.chunks.length+' جزء · '+tm+' مصطلح · '+qs+' سؤال'+(m?' · إتقانك '+m+'%':'')+'</div>'+
+        (qs?'<button class="btn ghost chq" data-chq="'+nn+'">اختبر الفصل ('+qs+' سؤال)</button>':'')+chunks+'</div>';
     }).join('');
-    return '<div class="sec-head"><div class="n">'+(si+1)+'</div><h2>'+esc(sec.title)+'</h2></div>'+chunks;
+    return '<div class="part">'+head+exs+chs+'</div>';
   }).join('');
-  return '<div class="p small" style="margin:0 0 4px">'+esc(s.intro||'')+'</div>'+secs;
+  return '<div class="p small" style="margin:0 0 6px">'+esc(s.intro||'')+'</div>'+toc+body;
 }
 
-/* ================= TERMS ================= */
 function viewTerms(s){
   if(UI.termsMode==='cards') return viewCards(s);
   const rows = s.terms.map(t=>'<div class="term"><div class="en">'+esc(t.en)+'</div>'+
@@ -224,9 +333,22 @@ function viewReview(s){
   const seg = '<div class="seg">'+kinds.map(([k,l])=>'<button data-rv="'+k+'"'+(UI.review===k?' class="on"':'')+'>'+l+'</button>').join('')+'</div>';
   let body = '';
   if(UI.review==='mcq'){
-    body = '<div class="list">'+s.mcq.map((q,i)=>{
-      const opts = q.options.map((o,oi)=>'<div class="'+(oi===q.correct?'a':'ln')+'" style="font-size:13px;margin-top:4px;'+(oi===q.correct?'':'color:#8A93A6')+'">'+(oi===q.correct?'✓ ':'')+esc(o)+'</div>').join('');
-      return '<div class="item"><div class="q"'+dirOf(q.q)+'>'+(i+1)+'. '+esc(q.q)+'</div>'+(q.lecture?'<span class="lectag">'+esc(q.lecture)+'</span>':'')+opts+
+    const arr = s.mcq.slice().sort((a,b)=>(a.lvl||2)-(b.lvl||2));
+    const LV = {1:'سهل',2:'متوسط',3:'صعب'};
+    body = '<div class="list">'+arr.map((q,i)=>{
+      let inner = '';
+      if(q.type==='match'){
+        inner = '<div class="mpairs">'+q.pairs.map(p=>'<div class="mp"><span>'+esc(p[0])+'</span><i>←</i><b'+dirOf(p[1])+'>'+esc(p[1])+'</b></div>').join('')+'</div>';
+      } else if(q.type==='order'){
+        inner = '<div class="mpairs">'+q.items.map((x,k)=>'<div class="mp"><span>'+(k+1)+'</span><i>·</i><b'+dirOf(x)+'>'+esc(x)+'</b></div>').join('')+'</div>';
+      } else {
+        inner = (q.sit?'<div class="sit"'+dirOf(q.sit)+'>'+esc(q.sit)+'</div>':'')+
+          q.options.map((o,oi)=>'<div class="'+(oi===q.correct?'a':'ln')+'" style="font-size:13px;margin-top:4px;'+(oi===q.correct?'':'color:#8A93A6')+'">'+(oi===q.correct?'✓ ':'')+esc(o)+'</div>').join('');
+      }
+      const chip = (q.lecture?'<span class="lectag">'+esc(q.lecture)+'</span>':'')+
+        '<span class="lectag">'+LV[q.lvl||2]+'</span>'+
+        (q.type==='match'?'<span class="lectag">توصيل</span>':(q.type==='order'?'<span class="lectag">ترتيب</span>':(q.type==='neg'?'<span class="lectag">مش صح</span>':(q.type==='scenario'?'<span class="lectag">موقف</span>':''))));
+      return '<div class="item"><div class="q"'+dirOf(q.q)+'>'+(i+1)+'. '+esc(q.q)+'</div>'+chip+inner+
         (q.why?'<p class="small" style="margin-top:8px;color:#9FEBC6">'+esc(q.why)+'</p>':'')+'</div>';
     }).join('')+'</div>';
   } else if(UI.review==='essay' || UI.review==='short'){
@@ -252,6 +374,32 @@ function viewReview(s){
 /* ================= QUIZ ================= */
 const LETTERS = ['أ','ب','ج','د','هـ','و','ز','ح'];
 
+function wrongQuestions(s){
+  return wrongIds(s).map(id=>s.mcq.find(q=>q.id===id)).filter(Boolean);
+}
+function viewFix(s){
+  const st = QS[s.id];
+  if(st && st.mode==='fix') return viewQuiz(s);
+  const qs = wrongQuestions(s);
+  if(!qs.length){
+    return '<div class="screen" style="'+vars(s.id)+'"><div class="sbar"><button class="iconbtn" data-back="1">→</button>'+
+      '<div class="tt">'+esc(s.title)+'</div><div style="width:42px"></div></div>'+
+      '<div class="empty"><h3>مفيش حاجة غلط</h3><p>لسه مغلطتش في أي سؤال في المادة دي. ابدأ اختبار وهتلاقي اللي تغلط فيه هنا.</p></div></div>';
+  }
+  const byCh = {};
+  qs.forEach(q=>{ const k=q.sec||0; byCh[k]=(byCh[k]||0)+1; });
+  const rows = Object.keys(byCh).sort((a,b)=>a-b).map(k=>{
+    const sec = s.sections[Number(k)-1];
+    return '<div class="frow"><span>'+esc(sec?sec.title:'أسئلة عامة')+'</span><b>'+byCh[k]+'</b></div>';
+  }).join('');
+  return '<div class="screen" style="'+vars(s.id)+'"><div class="sbar"><button class="iconbtn" data-back="1">→</button>'+
+    '<div class="tt">'+esc(s.title)+'</div><div style="width:42px"></div></div>'+
+    '<h1 class="fxh">ذاكر اللي غلطت فيه</h1>'+
+    '<p class="small">'+qs.length+' سؤال غلطت فيهم. اللي تجاوبه صح بيتشال من القائمة، واللي تغلط فيه بيفضل لحد ما تعدّيه.</p>'+
+    '<div class="fixlist">'+rows+'</div>'+
+    '<button class="btn primary" data-fixstart="1" style="margin-top:16px">ابدأ · '+qs.length+' سؤال</button></div>';
+}
+
 function viewQuizStart(s){
   const n = s.mcq.length;
   const sizes = [20,50].filter(k=>k<n);
@@ -265,15 +413,30 @@ function viewQuizStart(s){
     '<p class="small" style="text-align:center;margin-top:16px">أحسن نتيجة قبل كده '+((prog(s.id).mcq.best)||0)+' من '+n+'</p></div>';
 }
 
-function startQuiz(s, k){
-  const idx = s.mcq.map((_,i)=>i);
-  for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=idx[i]; idx[i]=idx[j]; idx[j]=t; }
-  const list = idx.slice(0, Math.min(k, s.mcq.length)).map(i=>s.mcq[i]);
-  QS[s.id] = { list:list, answers:list.map(()=>null), index:0, hint:false, submitted:false, prevBest: prog(s.id).mcq.best||0 };
-  markLast(s.id,'quiz');
-  rerender();
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
+function isCorrect(q, a){
+  if(a==null) return false;
+  if(q.type==='match'){ if(!Array.isArray(a)) return false; return q.pairs.every((p,i)=>a[i]===i); }
+  if(q.type==='order'){ if(!Array.isArray(a)) return false; return q.items.every((x,i)=>a[i]===i); }
+  return a===q.correct;
 }
-
+function ansText(q){
+  if(q.type==='match') return q.pairs.map(p=>p[0]+' = '+p[1]).join(' · ');
+  if(q.type==='order') return q.items.join(' ← ');
+  return q.options[q.correct];
+}
+function startQuiz(s, k, sec, poolIn){
+  let pool = poolIn ? poolIn.slice() : (sec ? s.mcq.filter(q=>q.sec===sec) : s.mcq);
+  if(!pool.length) return;
+  pool = shuffle(pool);
+  const list = pool.slice(0, Math.min(k, pool.length));
+  list.sort((a,b)=>(a.lvl||2)-(b.lvl||2));
+  QS[s.id] = { list:list, answers:list.map(()=>null), index:0, hint:false, submitted:false,
+    prevBest: prog(s.id).mcq.best||0, sec:sec||null, mode: poolIn?'fix':(sec?'chapter':'exam'),
+    mt: list.map(q=> q.type==='match' ? shuffle(q.pairs.map((_,i)=>i)) : null),
+    ord: list.map(q=> q.type==='order' ? shuffle(q.items.map((_,i)=>i)) : null) };
+  markLast(s.id,'quiz'); rerender();
+}
 function viewQuiz(s){
   if(!s.mcq.length){
     return '<div class="screen" style="'+vars(s.id)+'"><div class="sbar"><button class="iconbtn" data-back="1">→</button>'+
@@ -283,26 +446,45 @@ function viewQuiz(s){
   const st = QS[s.id];
   if(!st) return viewQuizStart(s);
   if(st.submitted) return viewResult(s, st);
-  const N = st.list.length;
-  const q = st.list[st.index];
-  const answered = st.answers.filter(a=>a!==null).length;
+  const N = st.list.length, q = st.list[st.index];
+  const answered = st.answers.filter(a=>a!=null).length;
   const pct = Math.round((answered / N) * 100);
-  const opts = q.options.map((o,i)=>{
-    const picked = st.answers[st.index]===i;
-    return '<button class="opt'+(picked?' picked':'')+'" data-pick="'+i+'" style="animation-delay:'+(i*45)+'ms">'+
-      '<span class="bg">'+(LETTERS[i]||i+1)+'</span><span'+(dirOf(o)?' class="ltr"':'')+'>'+esc(o)+'</span></button>';
-  }).join('');
+  let inner = '';
+  if(q.type==='match'){
+    const order = st.mt[st.index] || [];
+    const cur = Array.isArray(st.answers[st.index]) ? st.answers[st.index] : [];
+    inner = '<p class="qtext"'+dirOf(q.q)+'>'+esc(q.q)+'</p><div class="match">'+
+      q.pairs.map((p,i)=>{
+        const sel = (cur[i]==null? -1 : cur[i]);
+        const opts = order.map(mi=>'<option value="'+mi+'"'+(sel===mi?' selected':'')+'>'+esc(q.pairs[mi][1])+'</option>').join('');
+        return '<div class="mrow"><span class="mt"'+dirOf(p[0])+'>'+esc(p[0])+'</span>'+
+          '<select data-mt="'+i+'"><option value="-1">اختار المعنى</option>'+opts+'</select></div>';
+      }).join('')+'</div>';
+  } else if(q.type==='order'){
+    const cur = st.ord[st.index] || [];
+    inner = '<p class="qtext"'+dirOf(q.q)+'>'+esc(q.q)+'</p><div class="ord">'+
+      cur.map((ii,pos)=>'<div class="orow"><span class="on">'+(pos+1)+'</span><span class="ot"'+dirOf(q.items[ii])+'>'+esc(q.items[ii])+'</span>'+
+        '<button class="mv" data-up="'+pos+'"'+(pos===0?' disabled':'')+'>↑</button>'+
+        '<button class="mv" data-dn="'+pos+'"'+(pos===cur.length-1?' disabled':'')+'>↓</button></div>').join('')+'</div>';
+  } else {
+    const opts = q.options.map((o,i)=>{
+      const picked = st.answers[st.index]===i;
+      return '<button class="opt'+(picked?' picked':'')+'" data-pick="'+i+'" style="animation-delay:'+(i*45)+'ms">'+
+        '<span class="bg">'+(LETTERS[i]||i+1)+'</span><span'+(dirOf(o)?' class="ltr"':'')+'>'+esc(o)+'</span></button>';
+    }).join('');
+    inner = (q.sit?'<div class="sit"'+dirOf(q.sit)+'>'+esc(q.sit)+'</div>':'')+
+      (q.type==='neg'?'<div class="negchip">المطلوب: اللي مش صح</div>':'')+
+      '<p class="qtext"'+dirOf(q.q)+'>'+esc(q.q)+'</p><div class="opts">'+opts+'</div>';
+  }
   const last = st.index === N-1;
   return '<div class="screen quiz" style="'+vars(s.id)+'">'+
     '<div class="qtop"><button class="iconbtn" data-close="1">✕</button>'+
       '<div class="qprog"><i style="width:'+Math.max(3,pct)+'%"></i></div>'+
       '<div class="qcount"><b>'+(st.index+1)+'</b> / '+N+'</div></div>'+
-    '<div class="qcard"><div class="qtag">'+esc(s.title)+'</div>'+
-      '<p class="qtext"'+dirOf(q.q)+'>'+esc(q.q)+'</p>'+
-      '<div class="opts">'+opts+'</div>'+
-      '<div class="qtools"><button class="linkbtn" data-qhint="1">'+(st.hint?'اقفل التلميح':'تلميح')+'</button>'+
+    '<div class="qcard"><div class="qtag">'+esc(s.title)+(st.sec?' · الفصل '+st.sec:'')+'</div>'+inner+
+      '<div class="qtools">'+(q.hint?'<button class="linkbtn" data-qhint="1">'+(st.hint?'اقفل التلميح':'تلميح')+'</button>':'')+
         '<span style="flex:1"></span><span class="small">جاوبت '+answered+' من '+N+'</span></div>'+
-      (st.hint ? '<div class="qhint"><b>تلميح</b>'+esc(q.hint||'')+'</div>' : '')+
+      (st.hint && q.hint ? '<div class="qhint"><b>تلميح</b>'+esc(q.hint)+'</div>' : '')+
     '</div>'+
     '<div class="qnav">'+
       '<button class="btn ghost" data-qprev="1"'+(st.index===0?' disabled':'')+'>السابق</button>'+
@@ -310,21 +492,28 @@ function viewQuiz(s){
             : '<button class="btn primary" data-qnext="1">التالي</button>')+
     '</div></div>';
 }
-
+function wrongIds(s){ return prog(s.id).wrong || []; }
 function viewResult(s, st){
-  const n = st.list ? st.list.length : s.mcq.length;
-  const list = st.list || s.mcq;
-  const score = list.reduce((a,q,i)=> a + (st.answers[i]===q.correct?1:0), 0);
+  const n = st.list.length, list = st.list;
+  const score = list.reduce((a,q,i)=> a + (isCorrect(q, st.answers[i])?1:0), 0);
   const pct = Math.round((score/n)*100);
-  const wrong = list.map((q,i)=>({q,i})).filter(x=>st.answers[x.i]!==x.q.correct);
+  const wrong = list.map((q,i)=>({q,i})).filter(x=>!isCorrect(x.q, st.answers[x.i]));
   const R = 92, C = 2*Math.PI*R, off = C - (pct/100)*C;
   const head = pct>=90?'وحش، جاهز للامتحان':(pct>=75?'شغل حلو':(pct>=50?'محتاج مراجعة':'لسه بدري'));
   const sub = pct>=90?'جاهز للامتحان. ثبّت بمذاكرة خفيفة.':(pct>=75?'قريب جدًا. راجع اللي غلطت فيه وخلاص.':(pct>=50?'راجع الشرح في الأجزاء اللي غلطت فيها.':'متبدأش بالأسئلة، اقرأ الشرح الأول.'));
+  const myText = (q,i)=>{
+    const a = st.answers[i];
+    if(q.type==='match') return Array.isArray(a) ? a.map((m,j)=> m==null||m<0 ? '—' : q.pairs[m][1]).join(' · ') : 'سيبتها فاضية';
+    if(q.type==='order') return Array.isArray(a) ? a.map(mi=>q.items[mi]).join(' ← ') : 'سيبتها فاضية';
+    return a==null ? 'سيبتها فاضية' : q.options[a];
+  };
   const wrongHtml = wrong.slice(0,40).map(({q,i})=>
-    '<div class="wrong"><p class="wq"'+dirOf(q.q)+'>'+(i+1)+'. '+esc(q.q)+'</p>'+(q.lecture?'<span class="lectag">'+esc(q.lecture)+'</span>':'')+
-    '<p class="wa bad"'+dirOf(st.answers[i]!==null?q.options[st.answers[i]]:'')+'>إجابتك: '+(st.answers[i]===null?'سيبتها فاضية':esc(q.options[st.answers[i]]))+'</p>'+
-    '<p class="wa ok"'+dirOf(q.options[q.correct])+'>الصح: '+esc(q.options[q.correct])+'</p>'+
+    '<div class="wrong"><p class="wq"'+dirOf(q.q)+'>'+(i+1)+'. '+esc(q.q)+'</p>'+
+    (q.lecture?'<span class="lectag">'+esc(q.lecture)+'</span>':'')+
+    '<p class="wa bad"'+dirOf(myText(q,i))+'><b>إجابتك:</b> '+esc(myText(q,i))+'</p>'+
+    '<p class="wa ok"'+dirOf(ansText(q))+'><b>الصح:</b> '+esc(ansText(q))+'</p>'+
     (q.why?'<p class="wy">'+esc(q.why)+'</p>':'')+'</div>').join('');
+  const left = wrongIds(s).length;
   return '<div class="screen" style="'+vars(s.id)+'">'+
     '<div class="result"><div class="scorewrap celebrate">'+
       '<svg width="214" height="214" viewBox="0 0 214 214"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">'+
@@ -340,6 +529,7 @@ function viewResult(s, st){
       '<p class="small">أحسن نتيجة قبل كده '+(st.prevBest||0)+' من '+n+'</p>'+
       '<div class="row2" style="margin-top:18px"><button class="btn primary" data-restart="1">أعد الاختبار</button>'+
         '<a class="btn" href="#/s/'+s.id+'">رجوع للمادة</a></div>'+
+      (left?'<a class="fixcta" href="#/s/'+s.id+'/fix"><b>ذاكر اللي غلطت فيه</b><span>'+left+' سؤال مستنيينك</span></a>':'')+
     '</div>'+
     (wrong.length ? '<div class="wrongbox"><div class="sec-title"><h2>اللي غلطت فيه</h2><span>'+wrong.length+' سؤال</span></div>'+wrongHtml+
       (wrong.length>40?'<p class="small" style="text-align:center;margin-top:14px">فيه '+(wrong.length-40)+' سؤال تاني غلط، تقدر تشوفهم كلهم من تبويب المراجعة.</p>':'')+'</div>'
@@ -366,6 +556,7 @@ let CUR = null;
 function render(){
   const raw = location.hash.replace(/^#\/?/,'');
   const parts = raw.split('/').filter(Boolean);
+  if(parts[0]==='today'){ CUR=null; app.innerHTML = viewToday(); window.scrollTo({top:0,behavior:'instant'}); return; }
   if(parts[0]==='s' && parts[1] && byId(parts[1])){
     const s = byId(parts[1]); CUR = s.id;
     const tab = parts[2] || 'learn';
@@ -381,7 +572,7 @@ function render(){
 function rerender(){ render(); }
 
 document.addEventListener('click', (e)=>{
-  const el = e.target.closest('[data-tab],[data-back],[data-close],[data-tm],[data-rv],[data-read],[data-check],[data-grade],[data-open],[data-hint],[data-pick],[data-qprev],[data-qnext],[data-qsubmit],[data-qhint],[data-restart],[data-qa],[data-len]');
+  const el = e.target.closest('[data-tab],[data-back],[data-close],[data-tm],[data-rv],[data-read],[data-check],[data-grade],[data-open],[data-hint],[data-pick],[data-qprev],[data-qnext],[data-qsubmit],[data-qhint],[data-restart],[data-qa],[data-len],[data-chq],[data-jump],[data-up],[data-dn],[data-fixstart],[data-plan]');
   if(!el) return;
   const d = el.dataset;
   const s = CUR ? byId(CUR) : null;
@@ -430,6 +621,19 @@ document.addEventListener('click', (e)=>{
   if(d.open){ UI.openId[d.open] = !UI.openId[d.open]; rerender(); return; }
   if(d.hint){ UI.openId[d.hint+'-hint'] = !UI.openId[d.hint+'-hint']; rerender(); return; }
 
+  if(d.jump){ const el2 = document.getElementById(d.jump); if(el2) el2.scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  if(d.chq && s){ startQuiz(s, 9999, Number(d.chq)); return; }
+  if(d.fixstart && s){ startQuiz(s, 9999, null, wrongQuestions(s)); return; }
+  if(d.plan){ const pv=d.plan.split(':'); const ps=byId(pv[0]); if(ps){ QS[ps.id]=null; startQuiz(ps, 9999, Number(pv[1])); go('#/s/'+ps.id+'/quiz'); } return; }
+  if((d.up!==undefined || d.dn!==undefined) && s){
+    const st = QS[s.id]; if(!st) return;
+    const arr = st.ord[st.index]; if(!arr) return;
+    const pos = Number(d.up!==undefined ? d.up : d.dn);
+    const to = d.up!==undefined ? pos-1 : pos+1;
+    if(to<0 || to>=arr.length) return;
+    const tmp = arr[pos]; arr[pos] = arr[to]; arr[to] = tmp;
+    st.answers[st.index] = arr.slice(); rerender(); return;
+  }
   if(d.len && s){ startQuiz(s, Number(d.len)); return; }
   if(d.pick && s){
     const st = QS[s.id]; if(!st) return;
@@ -441,8 +645,16 @@ document.addEventListener('click', (e)=>{
   if(d.qnext && s){ const st=QS[s.id]; st.index=Math.min(s.mcq.length-1,st.index+1); st.hint=false; rerender(); return; }
   if(d.qsubmit && s){
     const st=QS[s.id]; st.submitted=true;
-    const score = st.list.reduce((a,q,i)=> a + (st.answers[i]===q.correct?1:0),0);
-    const p = prog(s.id);
+    let score = 0; const p = prog(s.id);
+    st.list.forEach((q,i)=>{
+      const ok = isCorrect(q, st.answers[i]);
+      if(ok) score++;
+      const h = p.hist[q.id] || {r:0,w:0};
+      const k = p.wrong.indexOf(q.id);
+      if(ok){ h.r++; if(k>=0) p.wrong.splice(k,1); }
+      else { h.w++; if(k<0) p.wrong.push(q.id); }
+      p.hist[q.id] = h;
+    });
     p.mcq = { best: Math.max(p.mcq.best||0, score), total: st.list.length, last: score, attempts: (p.mcq.attempts||0)+1 };
     markToday(); markLast(s.id,'quiz'); save(); rerender(); countUp(); return;
   }
@@ -450,6 +662,18 @@ document.addEventListener('click', (e)=>{
     const len = QS[s.id] ? QS[s.id].list.length : 20;
     QS[s.id] = null; startQuiz(s, len); return;
   }
+});
+
+document.addEventListener('change', (e)=>{
+  const t2 = e.target;
+  if(!t2 || !t2.dataset || t2.dataset.mt===undefined || !CUR) return;
+  const s = byId(CUR); const st = QS[s.id]; if(!st) return;
+  const i = Number(t2.dataset.mt), v = Number(t2.value);
+  const q = st.list[st.index];
+  const arr = Array.isArray(st.answers[st.index]) ? st.answers[st.index].slice() : q.pairs.map(()=>null);
+  arr[i] = v < 0 ? null : v;
+  st.answers[st.index] = arr.every(x=>x==null) ? null : arr;
+  rerender();
 });
 
 document.addEventListener('input', (e)=>{

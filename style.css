@@ -289,3 +289,88 @@ a{color:inherit;text-decoration:none}
 .lenopt.full b{color:var(--accent2)}
 .src{font-size:11.5px;color:var(--dim);margin-top:7px;line-height:1.7}
 .lectag{display:inline-block;font-size:10.5px;color:var(--dim);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:2px 9px;margin-top:7px}
+
+/* ---- chapters, 5-part chunks, figures ---- */
+.toc{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:8px;margin:10px 0 16px}
+.toct{font-size:12px;color:var(--dim);padding:6px 10px 8px}
+.tocrow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;text-align:right;padding:9px 10px;border-radius:12px;font-family:inherit}
+.tocrow:active{background:rgba(255,255,255,.05)}
+.tocrow .n{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:11px;flex:0 0 auto}
+.tocrow .t{flex:1;font-size:13px;line-height:1.5}
+.tocrow .m{font-size:11px;color:var(--dim);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:1px 7px}
+.tocrow .m.g{color:#9FEBC6;border-color:rgba(159,235,198,.35)}
+.chap{margin-top:26px}
+.chapmeta{font-size:11.5px;color:var(--dim);margin:-4px 0 12px}
+.btn.chq{margin-bottom:10px;font-size:12.5px;padding:8px 14px}
+.k{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035)}
+.k b{display:block;font-size:11px;letter-spacing:.2px;color:var(--dim);margin-bottom:4px;font-weight:600}
+.k p,.k span{font-size:14.5px;line-height:1.85;margin:0}
+.kwhy{background:rgba(142,111,255,.12);border:1px solid rgba(142,111,255,.22)}
+.kcore{background:none;padding:0 2px}
+.kcore p{font-size:15.5px;margin:6px 0}
+.kex{background:rgba(74,214,255,.07);border:1px solid rgba(74,214,255,.16)}
+.krem{background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.2)}
+.krem span{font-weight:700}
+.kmis{background:rgba(255,84,112,.09);border:1px solid rgba(255,84,112,.2)}
+.fig{margin:12px 0 4px;padding:10px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.7}
+
+/* ---- today plan ---- */
+.today{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:12px;margin:14px 0}
+.today .th{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.today .th b{font-size:14px}
+.today .th a{font-size:11.5px;color:var(--dim);text-decoration:none}
+.trow{display:flex;align-items:center;gap:9px;padding:9px 6px;text-decoration:none;color:inherit;border-radius:12px}
+.trow .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.trow .tt2{flex:1;font-size:13px}
+.trow .tn{font-size:11px;color:var(--dim)}
+.tcard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;margin-bottom:12px}
+.tcard .th2{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800}
+.tcard .th2 .dot{width:9px;height:9px;border-radius:50%}
+.tcard .tsub{font-size:12.5px;color:#C9D2E3;margin:8px 0 4px;line-height:1.7}
+.tcard .tmeta{font-size:11.5px;color:var(--dim);margin-bottom:10px}
+.fxh{font-size:26px;font-weight:900;margin:6px 0 8px}
+
+/* ---- fix mode ---- */
+.fixcta{display:flex;flex-direction:column;gap:2px;background:rgba(255,84,112,.1);border:1px solid rgba(255,84,112,.24);border-radius:16px;padding:12px 14px;margin:10px 0;text-decoration:none;color:inherit}
+.fixcta b{font-size:14px}
+.fixcta span{font-size:11.5px;color:var(--dim)}
+.fixlist{margin-top:10px}
+.frow{display:flex;justify-content:space-between;font-size:12.5px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.06);color:#C9D2E3}
+.frow b{color:#fff}
+
+/* ---- new question types ---- */
+.sit{background:rgba(74,214,255,.08);border:1px solid rgba(74,214,255,.18);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.8;margin-bottom:10px}
+.negchip{display:inline-block;font-size:11px;color:#FFB4C0;border:1px solid rgba(255,84,112,.3);background:rgba(255,84,112,.1);border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.match{display:flex;flex-direction:column;gap:9px}
+.mrow{display:flex;align-items:center;gap:8px}
+.mrow .mt{flex:0 0 40%;font-size:13px;font-weight:700;line-height:1.6}
+.mrow select{flex:1;background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 8px;font-family:inherit;font-size:12.5px}
+.ord{display:flex;flex-direction:column;gap:8px}
+.orow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:9px 10px}
+.orow .on{width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:11px;flex:0 0 auto}
+.orow .ot{flex:1;font-size:13px;line-height:1.6}
+.mv{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font-size:14px;font-family:inherit}
+.mv:disabled{opacity:.3}
+
+/* ---- parts + exam note + exercises ---- */
+.parthead{margin:22px 0 8px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,rgba(142,111,255,.18),rgba(74,214,255,.10));border:1px solid rgba(255,255,255,.09)}
+.parthead h2{font-size:19px;font-weight:900;margin:0}
+.parthead span{display:block;font-size:12px;color:#C9D2E3;margin-top:4px}
+.tocpart{font-size:11px;color:#A78BFA;padding:10px 10px 2px;font-weight:700}
+.tocpart i{display:block;font-style:normal;color:var(--dim);font-weight:400;font-size:10.5px;margin-top:2px}
+.basictag{display:inline-block;font-size:10.5px;color:#FFD48A;border:1px solid rgba(255,176,32,.3);background:rgba(255,176,32,.1);border-radius:999px;padding:2px 9px;margin:0 0 8px}
+.exnote{background:rgba(255,84,112,.09);border:1px solid rgba(255,84,112,.22);border-radius:16px;padding:11px 13px;margin:10px 0}
+.exnote b{display:block;font-size:12px;color:#FFB4C0;margin-bottom:4px}
+.exnote p{margin:0;font-size:13px;line-height:1.85}
+.exwrap{margin:8px 0 18px}
+.exh{font-size:12px;color:var(--dim);margin-bottom:8px}
+.excard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:13px;margin-bottom:12px}
+.excard .ext{font-size:15px;font-weight:800;margin-bottom:6px}
+.excard .exn{font-size:12px;color:var(--dim);margin-bottom:8px}
+.excard .extask{font-size:13.5px;line-height:1.85;margin-bottom:10px}
+.exstep{margin:8px 0}
+.exstep b{display:block;font-size:11px;color:#A78BFA;margin-bottom:3px}
+.exstep p{margin:0;font-size:13.5px;line-height:1.85}
+.excode{background:#0C1020;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px;overflow-x:auto;font-size:12px;line-height:1.7;margin:8px 0 0}
