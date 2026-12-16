@@ -225,7 +225,9 @@ function viewSubject(s, tab){
   else body = viewReview(s);
 
   const cta = s.mcq.length
-    ? '<div class="cta-inline"><a class="btn primary" href="#/s/'+s.id+'/quiz">ابدأ اختبار المادة · '+s.mcq.length+' سؤال</a>'+
+    ? '<div class="cta-inline">'+
+      (s.preset?'<button class="btn primary" data-preset="1">'+esc(s.preset.title)+' · '+presetCount(s)+' سؤال</button>':'')+
+      '<a class="btn ghost" href="#/s/'+s.id+'/quiz">اختبار المادة كامل · '+s.mcq.length+' سؤال</a>'+
       (wrongIds(s).length?'<a class="btn ghost" href="#/s/'+s.id+'/fix">ذاكر اللي غلطت فيه · '+wrongIds(s).length+'</a>':'')+'</div>'
     : '';
   return '<div class="screen" style="'+vars(s.id)+'">'+
@@ -443,15 +445,38 @@ function viewFix(s){
     '<button class="btn primary" data-fixstart="1" style="margin-top:16px">ابدأ · '+qs.length+' سؤال</button></div>';
 }
 
+function presetCount(s){ const p=s.preset; if(!p) return 0; return Object.keys(p.per).reduce((a,k)=>a+Number(p.per[k]),0); }
+function startPreset(s){
+  const p = s.preset; if(!p) return;
+  let list = [];
+  Object.keys(p.per).forEach(k=>{
+    const pool = s.mcq.filter(q=>q.sec===Number(k));
+    list = list.concat(shuffle(pool).slice(0, Math.min(Number(p.per[k]), pool.length)));
+  });
+  if(!list.length) return;
+  list.sort((a,b)=>(a.lvl||2)-(b.lvl||2));
+  QS[s.id] = { list:list, answers:list.map(()=>null), index:0, hint:false, submitted:false,
+    prevBest: prog(s.id).mcq.best||0, sec:null, mode:'preset', startedAt:Date.now(), limit:(p.minutes||120)*60000,
+    mt: list.map(q=> q.type==='match' ? shuffle(q.pairs.map((_,i)=>i)) : null),
+    ord: list.map(q=> q.type==='order' ? shuffle(q.items.map((_,i)=>i)) : null) };
+  markLast(s.id,'quiz'); go('#/s/'+s.id+'/quiz');
+}
 function viewQuizStart(s){
   const n = s.mcq.length;
   const sizes = [20,50].filter(k=>k<n);
+  const th = s.preset ? Object.keys(s.preset.per).filter(k=>Number(k)<6).reduce((a,k)=>a+Number(s.preset.per[k]),0) : 0;
+  const pr = s.preset ? presetCount(s)-th : 0;
+  const presetCard = s.preset ? '<button class="preset" data-preset="1">'+
+      '<div class="pt">'+esc(s.preset.title)+'</div>'+
+      '<div class="pn">'+presetCount(s)+' سؤال · '+th+' نظري + '+pr+' عملي · وقت زي الامتحان</div>'+
+      '<div class="px">'+esc(s.preset.note)+'</div>'+
+      '<div class="pb2">ابدأ البريسِت ←</div></button>' : '';
   const cards = sizes.map(k=>'<button class="lenopt" data-len="'+k+'"><b>'+k+'</b><span>سؤال عشوائي من البنك</span>'+(k===20?'<i>مقترح</i>':'')+'</button>').join('');
   return '<div class="screen" style="'+vars(s.id)+'">'+
     '<div class="sbar"><button class="iconbtn" data-close="1">✕</button><div class="tt">'+esc(s.title)+'</div><div style="width:42px"></div></div>'+
     '<h1 style="font-size:26px;font-weight:900;margin:8px 0 8px">اختار طول الاختبار</h1>'+
     '<p class="small" style="margin:0 0 18px">الأسئلة بتتسحب عشوائي من بنك المادة ('+n+' سؤال)، وكل مرة غير اللي قبلها. الإجابات مش بتظهر غير لما تسلّم.</p>'+
-    cards +
+    presetCard + cards +
     '<button class="lenopt full" data-len="'+n+'"><b>'+n+'</b><span>كل الأسئلة · امتحان كامل</span></button>'+
     '<p class="small" style="text-align:center;margin-top:16px">أحسن نتيجة قبل كده '+((prog(s.id).mcq.best)||0)+' من '+n+'</p></div>';
 }
@@ -523,7 +548,8 @@ function viewQuiz(s){
   return '<div class="screen quiz" style="'+vars(s.id)+'">'+
     '<div class="qtop"><button class="iconbtn" data-close="1">✕</button>'+
       '<div class="qprog"><i style="width:'+Math.max(3,pct)+'%"></i></div>'+
-      '<div class="qcount"><b>'+(st.index+1)+'</b> / '+N+'</div></div>'+
+      '<div class="qcount"><b>'+(st.index+1)+'</b> / '+N+'</div>'+
+      (st.mode==='preset'?'<div class="qtimer" id="qtimer">--:--</div>':'')+'</div>'+
     '<div class="qcard"><div class="qtag">'+esc(s.title)+(st.sec?' · الفصل '+st.sec:'')+'</div>'+inner+
       '<div class="qtools">'+(q.hint?'<button class="linkbtn" data-qhint="1">'+(st.hint?'اقفل التلميح':'تلميح')+'</button>':'')+
         '<span style="flex:1"></span><span class="small">جاوبت '+answered+' من '+N+'</span></div>'+
@@ -536,6 +562,22 @@ function viewQuiz(s){
     '</div></div>';
 }
 function wrongIds(s){ return prog(s.id).wrong || []; }
+function submitQuiz(s){
+  const st = QS[s.id]; if(!st || st.submitted) return;
+  st.submitted = true; stopTick();
+  let score = 0; const p = prog(s.id);
+  st.list.forEach((q,i)=>{
+    const ok = isCorrect(q, st.answers[i]);
+    if(ok) score++;
+    const h = p.hist[q.id] || {r:0,w:0};
+    const k = p.wrong.indexOf(q.id);
+    if(ok){ h.r++; if(k>=0) p.wrong.splice(k,1); }
+    else { h.w++; if(k<0) p.wrong.push(q.id); }
+    p.hist[q.id] = h;
+  });
+  p.mcq = { best: Math.max(p.mcq.best||0, score), total: st.list.length, last: score, attempts: (p.mcq.attempts||0)+1 };
+  markToday(); markLast(s.id,'quiz'); save(); rerender(); countUp();
+}
 function viewResult(s, st){
   const n = st.list.length, list = st.list;
   const score = list.reduce((a,q,i)=> a + (isCorrect(q, st.answers[i])?1:0), 0);
@@ -614,12 +656,29 @@ function render(){
     app.innerHTML = viewHome()+navBar('home');
   }
   window.scrollTo({top:0,behavior:'instant'});
+  tickTimer();
 }
 
+let TICK = null;
+function stopTick(){ if(TICK){ clearInterval(TICK); TICK = null; } }
+function tickTimer(){
+  stopTick();
+  const s = CUR ? byId(CUR) : null; const st = s ? QS[s.id] : null;
+  if(!s || !st || st.mode!=='preset' || st.submitted || !st.startedAt) return;
+  const paint = ()=>{
+    const el = document.getElementById('qtimer'); if(!el) return;
+    const left = Math.max(0, st.limit - (Date.now()-st.startedAt));
+    const m = Math.floor(left/60000), sec = Math.floor((left%60000)/1000);
+    el.textContent = (m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;
+    el.classList.toggle('low', left < 10*60000);
+    if(left<=0){ stopTick(); submitQuiz(s); }
+  };
+  paint(); TICK = setInterval(paint, 1000);
+}
 function rerender(){ render(); }
 
 document.addEventListener('click', (e)=>{
-  const el = e.target.closest('[data-tab],[data-back],[data-close],[data-tm],[data-rv],[data-read],[data-check],[data-grade],[data-open],[data-hint],[data-pick],[data-qprev],[data-qnext],[data-qsubmit],[data-qhint],[data-restart],[data-qa],[data-len],[data-chq],[data-jump],[data-up],[data-dn],[data-fixstart],[data-plan]');
+  const el = e.target.closest('[data-tab],[data-back],[data-close],[data-tm],[data-rv],[data-read],[data-check],[data-grade],[data-open],[data-hint],[data-pick],[data-qprev],[data-qnext],[data-qsubmit],[data-qhint],[data-restart],[data-qa],[data-len],[data-chq],[data-jump],[data-up],[data-dn],[data-fixstart],[data-plan],[data-preset]');
   if(!el) return;
   const d = el.dataset;
   const s = CUR ? byId(CUR) : null;
@@ -681,6 +740,7 @@ document.addEventListener('click', (e)=>{
     const tmp = arr[pos]; arr[pos] = arr[to]; arr[to] = tmp;
     st.answers[st.index] = arr.slice(); rerender(); return;
   }
+  if(d.preset && s){ startPreset(s); return; }
   if(d.len && s){ startQuiz(s, Number(d.len)); return; }
   if(d.pick && s){
     const st = QS[s.id]; if(!st) return;
@@ -690,21 +750,7 @@ document.addEventListener('click', (e)=>{
   if(d.qhint && s){ const st=QS[s.id]; st.hint=!st.hint; rerender(); return; }
   if(d.qprev && s){ const st=QS[s.id]; st.index=Math.max(0,st.index-1); st.hint=false; rerender(); return; }
   if(d.qnext && s){ const st=QS[s.id]; st.index=Math.min(s.mcq.length-1,st.index+1); st.hint=false; rerender(); return; }
-  if(d.qsubmit && s){
-    const st=QS[s.id]; st.submitted=true;
-    let score = 0; const p = prog(s.id);
-    st.list.forEach((q,i)=>{
-      const ok = isCorrect(q, st.answers[i]);
-      if(ok) score++;
-      const h = p.hist[q.id] || {r:0,w:0};
-      const k = p.wrong.indexOf(q.id);
-      if(ok){ h.r++; if(k>=0) p.wrong.splice(k,1); }
-      else { h.w++; if(k<0) p.wrong.push(q.id); }
-      p.hist[q.id] = h;
-    });
-    p.mcq = { best: Math.max(p.mcq.best||0, score), total: st.list.length, last: score, attempts: (p.mcq.attempts||0)+1 };
-    markToday(); markLast(s.id,'quiz'); save(); rerender(); countUp(); return;
-  }
+  if(d.qsubmit && s){ submitQuiz(s); return; }
   if(d.restart && s){
     const len = QS[s.id] ? QS[s.id].list.length : 20;
     QS[s.id] = null; startQuiz(s, len); return;
