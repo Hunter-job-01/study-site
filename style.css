@@ -439,3 +439,14 @@ html{scroll-padding-top:138px;scroll-padding-bottom:96px}
 .qtimer{font-size:12px;font-weight:800;color:#9FEBC6;direction:ltr;padding:3px 8px;border-radius:999px;
   background:rgba(159,235,198,.12);border:1px solid rgba(159,235,198,.25);white-space:nowrap}
 .qtimer.low{color:#FFB4C0;background:rgba(255,84,112,.14);border-color:rgba(255,84,112,.3)}
+
+/* part styling + tab row fit */
+.parthead.basics{background:linear-gradient(135deg,rgba(255,176,32,.14),rgba(255,255,255,.04));border-color:rgba(255,176,32,.22)}
+.parthead.basics h2{color:#FFD48A;font-size:16px}
+.chips{gap:6px;margin:12px 0 0;padding:12px 2px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chips .chip{flex:0 0 auto;font-size:12.5px;padding:8px 12px}
+.sbar{padding-top:10px}
+.sbar .tt{line-height:1.35;padding-top:1px}
+.sbar{background:var(--bg);box-shadow:0 10px 20px rgba(0,0,0,.45);border-bottom:1px solid rgba(255,255,255,.06)}
+.chips{background:var(--bg)}
+.qtop{background:var(--bg);box-shadow:0 10px 20px rgba(0,0,0,.45)}

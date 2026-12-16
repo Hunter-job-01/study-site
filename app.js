@@ -295,25 +295,24 @@ function viewLearn(s){
   const chByN = n => s.sections[n-1];
   const toc = '<div class="toc"><div class="toct">المحتوى · '+s.sections.length+' فصول</div>'+
     parts.map(pt=>'<div class="tocpart">'+esc(pt.title)+(pt.sub?'<i>'+esc(pt.sub)+'</i>':'')+'</div>'+
-      (pt.chs||[]).map(n=>{
+      (pt.chs||[]).map((n,ix)=>{
         const sec = chByN(n); if(!sec) return '';
         const m = mastery(s, sec);
-        return '<button class="tocrow" data-jump="ch-'+n+'"><span class="n">'+n+'</span>'+
+        return '<button class="tocrow" data-jump="ch-'+n+'"><span class="n">'+(ix+1)+'</span>'+
           '<span class="t">'+esc(sec.title)+'</span><span class="m'+(m>=70?' g':'')+'">'+(m?m+'%':'—')+'</span></button>';
       }).join('')
     ).join('')+'</div>';
   let n = 0;
   const body = parts.map(pt=>{
-    const head = '<div class="parthead"><h2>'+esc(pt.title)+'</h2>'+(pt.sub?'<span>'+esc(pt.sub)+'</span>':'')+'</div>';
+    const head = '<div class="parthead'+(pt.id==='basics'?' basics':'')+'"><h2>'+esc(pt.title)+'</h2>'+(pt.sub?'<span>'+esc(pt.sub)+'</span>':'')+'</div>';
     const exs = pt.id==='practical' ? exBlock(s) : '';
-    const chs = (pt.chs||[]).map(nn=>{
+    const chs = (pt.chs||[]).map((nn,ix)=>{
       const sec = chByN(nn); if(!sec) return '';
       const chunks = sec.chunks.map(c=>{ n++; return chunkHtml(s, c, n, p); }).join('');
       const qs = s.mcq.filter(q=>q.sec===nn).length;
       const tm = s.terms.filter(x=>x.sec===nn).length;
       const m = mastery(s, sec);
-      const basics = pt.id==='theory' && nn<=2 ? '<span class="basictag">أساسيات · مش من محاور الدكتور</span>' : '';
-      return '<div class="chap" id="ch-'+nn+'"><div class="sec-head"><div class="n">'+nn+'</div><h2>'+esc(sec.title)+'</h2></div>'+basics+
+      return '<div class="chap" id="ch-'+nn+'"><div class="sec-head"><div class="n">'+(ix+1)+'</div><h2>'+esc(sec.title)+'</h2></div>'+
         '<div class="chapmeta">'+sec.chunks.length+' جزء · '+tm+' مصطلح · '+qs+' سؤال'+(m?' · إتقانك '+m+'%':'')+'</div>'+
         (qs?'<button class="btn ghost chq" data-chq="'+nn+'">اختبر الفصل ('+qs+' سؤال)</button>':'')+chunks+
         '<div class="chapnav">'+
