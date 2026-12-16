@@ -400,7 +400,7 @@ function route() {
 }
 
 function init() {
-    fetch('data.json').then((r) => r.json()).then((data) => {
+    fetch('data.json', { cache: 'no-cache' }).then((r) => r.json()).then((data) => {
         DATA = data;
         window.addEventListener('hashchange', route);
         route();
