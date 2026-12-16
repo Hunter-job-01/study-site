@@ -289,11 +289,15 @@ function exBlock(s){
     (e.code?'<pre class="excode" dir="ltr">'+esc(e.code)+'</pre>':'')+
     '</div>').join('')+'</div>';
 }
+function arw(dir){
+  const d = dir==='l' ? 'M8 2 L3 6 L8 10' : 'M4 2 L9 6 L4 10';
+  return '<svg class="arw" viewBox="0 0 12 12" aria-hidden="true"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
 function partBody(s, sec, ci, base, p){
   const c = sec.chunks[ci]; if(!c) return '';
   const next = sec.chunks[ci+1];
   return chunkHtml(s, c, ci+1, p) +
-    (next ? '<button class="btn ghost pnext" data-pnext="'+next.id+'" data-ch="'+sec.__n+'">الجزء اللي بعده ←</button>' : '');
+    (next ? '<button class="btn ghost pnext" data-pnext="'+next.id+'" data-ch="'+sec.__n+'">الجزء اللي بعده'+arw('l')+'</button>' : '');
 }
 function chunkBase(s, nn){
   let base = 0;
@@ -335,6 +339,8 @@ function viewLearn(s){
       const m = mastery(s, sec);
       const key = 'ch-'+nn;
       UI.grpSel = UI.grpSel || {};
+      UI.chunkSel = UI.chunkSel || {};
+      UI.grpOpen = UI.grpOpen || {};
       const groups = [];
       for(let i=0;i<sec.chunks.length;i+=5) groups.push(sec.chunks.slice(i,i+5));
       const gSel = Math.min(Number(UI.grpSel[key]||0), Math.max(0,groups.length-1));
@@ -342,8 +348,10 @@ function viewLearn(s){
         const readN = g.filter(c=>p.read.indexOf(c.id)>=0).length;
         const first = gi*5 + 1, last = gi*5 + g.length;
         return '<button class="pgroup'+(gi===gSel?' on':'')+'" data-grp="'+gi+'" data-ch="'+nn+'">'+
-          '<b>الأجزاء '+first+'-'+last+'</b><i>'+readN+' من '+g.length+' مقروء</i></button>';
+          '<b>الأجزاء '+first+'-'+last+'</b><i>قريت '+readN+' من '+g.length+'</i></button>';
       }).join('')+'</div>';
+      const onlyGroup = groups.length <= 1;
+      if(onlyGroup) UI.grpOpen = Object.assign(UI.grpOpen||{}, {[key]:true});
       let strip = '', body = '';
       if(UI.grpOpen && UI.grpOpen[key]){
         const g = groups[gSel] || [];
@@ -356,14 +364,14 @@ function viewLearn(s){
         const ci = Math.max(0, sec.chunks.findIndex(c=>c.id===selId));
         body = '<div class="ptbody">'+partBody(s, sec, ci, base, p)+'</div>';
       }
-      const chunks = grpBtns + strip + body;
+      const chunks = (onlyGroup ? '' : grpBtns) + strip + body;
       return '<div class="chap" id="ch-'+nn+'"><div class="sec-head"><div class="n">'+(ix+1)+'</div><h2>'+esc(sec.title)+'</h2></div>'+
         '<div class="chapmeta">'+sec.chunks.length+' جزء · '+tm+' مصطلح · '+qs+' سؤال'+(m?' · إتقانك '+m+'%':'')+'</div>'+
         chunks+
         (qs?'<button class="btn primary chq" data-chq="'+nn+'">اختبر الفصل ('+qs+' سؤال)</button>':'')+
         '<div class="chapnav">'+
-          (nn>1?'<button class="btn ghost" data-jump="ch-'+(nn-1)+'">→ الفصل السابق</button>':'<span></span>')+
-          (nn<s.sections.length?'<button class="btn primary" data-jump="ch-'+(nn+1)+'">الفصل التالي ←</button>':'<span></span>')+
+          (nn>1?'<button class="btn ghost" data-jump="ch-'+(nn-1)+'">'+arw('r')+' الفصل السابق</button>':'<span></span>')+
+          (nn<s.sections.length?'<button class="btn primary" data-jump="ch-'+(nn+1)+'">الفصل التالي'+arw('l')+'</button>':'<span></span>')+
         '</div></div>';
     }).join('');
     return '<div class="part">'+head+exs+chs+'</div>';
