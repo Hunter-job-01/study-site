@@ -224,7 +224,7 @@ function chunkHtml(s, c, n, p){
   } else {
     body = (c.idea||[]).map(x=>'<p'+dirOf(x)+'>'+esc(x)+'</p>').join('') + (c.example ? '<div class="ex">'+esc(c.example)+'</div>' : '');
   }
-  const fig = c.fig ? '<figure class="fig">'+c.fig.svg+'<figcaption>'+esc(c.fig.cap)+'</figcaption></figure>' : '';
+  const fig = c.fig ? '<figure class="fig">'+(c.fig.svg||(c.fig.img?'<img src="'+esc(c.fig.img)+'" alt="" loading="lazy">':''))+'<figcaption>'+esc(c.fig.cap)+'</figcaption></figure>' : '';
   const checks = (c.checks||[]).map(ch=>{
     const opts = ch.options.map((o,oi)=>'<button class="o" data-check="'+ch.id+'" data-i="'+oi+'" data-correct="'+ch.correct+'" data-why="'+esc(ch.why||'')+'">'+esc(o)+'</button>').join('');
     return '<div class="chk"><div class="qq"'+dirOf(ch.q)+'>'+esc(ch.q)+'</div>'+opts+'</div>';
