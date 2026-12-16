@@ -190,6 +190,7 @@ function viewHome(){
       '<span class="tt2">'+esc(it.s.title)+'</span><span class="tn">'+it.chs.length+' فصل · '+it.qn+' سؤال</span></a>').join('')
       : '<div class="trow"><span class="tt2">مفيش امتحانات جاية</span></div>')+'</div>';
   return '<div class="screen">'+
+    '<a class="searchbar" href="#/search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>دور على جزء أو مصطلح أو سؤال</span></a>'+
     '<div class="top"><div><span class="hi-sub">'+greeting()+'</span><h1 class="hi-name">يا مصطفى</h1></div>'+
       '<div class="streak"><span class="f"><svg width="15" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2s5 4.5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S8.5 9 8.5 11A3.5 3.5 0 0 0 12 14.5" stroke="#FFB020" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6.5-3-6.5" stroke="#FF5470" stroke-width="1.8" stroke-linecap="round"/></svg></span><b>'+streak()+'</b><i>يوم ورا يوم</i></div></div>'+
     todayHtml+'<a class="next" href="#/s/'+nx.id+'">'+
@@ -388,19 +389,32 @@ function viewTerms(s){
     '<p class="small" style="margin:0 0 6px">'+s.terms.length+' مصطلح · عرفت '+known+' منهم</p>'+
     '<div class="list" style="gap:0">'+rows+'</div>';
 }
+function gradeTerm(s, ok){
+  const p = prog(s.id);
+  const due = s.terms.map(t=>({t:t,box:(p.terms[t.id]&&p.terms[t.id].box)||0})).filter(x=>x.box<3).sort((a,b)=>a.box-b.box);
+  if(!due.length) return;
+  const card = due[0].t;
+  const prev = p.terms[card.id] || {box:0,right:0,wrong:0};
+  p.terms[card.id] = { box: ok?Math.min(3,prev.box+1):0, right:prev.right+(ok?1:0), wrong:prev.wrong+(ok?0:1) };
+  save(); rerender(true);
+}
 function viewCards(s){
   const p = prog(s.id);
-  const due = s.terms.map(t=>({t, box:(p.terms[t.id]&&p.terms[t.id].box)||0})).filter(x=>x.box<3).sort((a,b)=>a.box-b.box);
-  const head = '<div class="seg"><button data-tm="list">الجدول</button><button data-tm="cards" class="on">بطاقات التكرار</button></div>';
+  const due = s.terms.map(t=>({t:t,box:(p.terms[t.id]&&p.terms[t.id].box)||0})).filter(x=>x.box<3).sort((a,b)=>a.box-b.box);
+  const head = '<div class="seg"><button data-tm="list">الجدول</button><button data-tm="cards" class="on">بطاقات</button></div>';
   if(!due.length){
     return head+'<div class="empty"><h3>خلصت كل المصطلحات</h3><p>كل مصطلح عرفته ٣ مرات على التوالي خرج من القائمة. تقدر ترجع للجدول تراجعهم.</p></div>';
   }
   const card = due[0].t;
-  return head+'<div class="flipwrap"><div class="small" style="display:flex;justify-content:space-between">'+
-    '<span>فاضل '+due.length+' مصطلح</span><span>'+s.terms.length+' إجمالًا</span></div>'+
-    '<button class="flip" id="flip"><div class="en">'+esc(card.en)+'</div><div class="tip">دوس تشوف المعنى</div></button>'+
+  const behind = (k)=> due[k] ? '<div class="deckcard b'+k+'"><div class="en">'+esc(due[k].t.en)+'</div></div>' : '';
+  return head+
+    '<div class="deckmeta"><span>فاضل '+due.length+' مصطلح</span><span>'+s.terms.length+' إجمالًا</span></div>'+
+    '<div class="deck">'+behind(2)+behind(1)+
+      '<div class="deckcard top" id="flip" data-on="0"><div class="en">'+esc(card.en)+'</div><div class="tip">دوس تشوف المعنى</div></div>'+
+    '</div>'+
+    '<div class="swipehint"><span>'+arw('l')+' مش عارف</span><span>أعرفها '+arw('r')+'</span></div>'+
     '<div class="trow"><button class="btn ok" data-grade="1">أعرفها</button><button class="btn no" data-grade="0">مش عارف</button></div>'+
-    '<p class="small" style="text-align:center">اللي تعرفه بيبعد، واللي تغلط فيه بيرجع تاني.</p></div>';
+    '<p class="small" style="text-align:center">اسحب البطاقة يمين لو عارفها، شمال لو مش عارفها. اللي تعرفه بيبعد، واللي تغلط فيه بيرجع.</p>';
 }
 
 /* ================= ESSAY ================= */
@@ -409,20 +423,26 @@ function viewEssay(s){
     return '<div class="empty"><h3>مفيش أسئلة مقالية هنا</h3><p>بنك المادة دي كله اختيار من متعدد.</p></div>';
   }
   const p = prog(s.id);
-  const one = (q, idx)=>{
-    const draft = p.drafts[q.id] || '';
-    const shown = UI.openId[q.id];
-    const ans = (q.answer||[]).map(a=>'<p'+dirOf(a)+'>'+esc(a)+'</p>').join('');
-    return '<div class="item"><div class="q"'+dirOf(q.q)+'>'+(idx+1)+'. '+esc(q.q)+'</div>'+
-      '<textarea class="ta" data-draft="'+q.id+'" placeholder="اكتب إجابتك هنا الأول، وبعدين افتح النموذج وقارن.">'+esc(draft)+'</textarea>'+
-      '<div class="tools"><button data-hint="'+q.id+'">تلميح</button><button data-open="'+q.id+'">'+(shown?'اقفل النموذج':'الإجابة النموذجية')+'</button></div>'+
-      (UI.openId[q.id+'-hint'] ? '<p class="small" style="margin-top:8px">'+esc(q.hint||'')+'</p>' : '')+
-      (shown ? '<div class="a">'+ans+'</div>' : '')+'</div>';
-  };
-  return '<p class="small" style="margin:0 0 12px">اكتب إجابتك الأول، وبعدين افتح النموذج وقارن. المكتوب بيتحفظ لوحده.</p>'+
-    '<div class="list">'+s.essays.map(one).join('')+'</div>'+
-    (s.short.length ? '<div class="sec-head"><div class="n">2</div><h2>أسئلة قصيرة</h2></div><div class="list">'+
-      s.short.slice(0,40).map(one).join('')+'</div>' : '');
+  const all = s.essays.map(q=>({q:q,kind:'essay'})).concat(s.short.map(q=>({q:q,kind:'short'})));
+  UI.essayIdx = UI.essayIdx || {};
+  const i = Math.min(Math.max(0, Number(UI.essayIdx[s.id]||0)), all.length-1);
+  const cur = all[i], q = cur.q;
+  const draft = p.drafts[q.id] || '';
+  const shown = UI.openId[q.id];
+  const ans = (q.answer||[]).map(a=>'<p'+dirOf(a)+'>'+esc(a)+'</p>').join('');
+  const kindLabel = cur.kind==='essay' ? 'سؤال مقالي' : 'سؤال قصير';
+  const card = '<div class="ecard">'+
+    '<div class="ehead"><span>'+kindLabel+'</span><b>'+(i+1)+' من '+all.length+'</b></div>'+
+    '<div class="q"'+dirOf(q.q)+'>'+esc(q.q)+'</div>'+
+    '<textarea class="ta" data-draft="'+q.id+'" placeholder="اكتب إجابتك هنا الأول، وبعدين افتح النموذج وقارن.">'+esc(draft)+'</textarea>'+
+    '<div class="tools"><button data-hint="'+q.id+'">تلميح</button><button data-open="'+q.id+'">'+(shown?'اقفل النموذج':'الإجابة النموذجية')+'</button></div>'+
+    (UI.openId[q.id+'-hint'] ? '<p class="small" style="margin-top:8px">'+esc(q.hint||'')+'</p>' : '')+
+    (shown ? '<div class="a">'+ans+'</div>' : '')+
+    '</div>';
+  const bar = '<div class="ebar">'+
+    '<button class="btn ghost" data-esy="'+(i-1)+'"'+(i===0?' disabled':'')+'>'+arw('r')+' اللي قبله</button>'+
+    '<button class="btn primary" data-esy="'+(i+1)+'"'+(i>=all.length-1?' disabled':'')+'>اللي بعده'+arw('l')+'</button></div>';
+  return '<p class="small" style="margin:0 0 12px">سؤال واحد في المرة. اكتب إجابتك الأول، وبعدين افتح النموذج وقارن. المكتوب بيتحفظ لوحده.</p>'+card+bar;
 }
 
 /* ================= REVIEW ================= */
@@ -689,6 +709,46 @@ function countUp(){
   el.innerHTML = '0<i>%</i>'; requestAnimationFrame(step);
 }
 
+/* ================= SEARCH ================= */
+function searchResults(q){
+  const t = String(q||'').trim().toLowerCase();
+  if(t.length < 2) return '<p class="small" style="margin-top:14px">اكتب حرفين على الأقل.</p>';
+  const out = [];
+  DATA.forEach(s=>{
+    (s.sections||[]).forEach(sec=>{
+      (sec.chunks||[]).forEach((c,ci)=>{
+        const blob = [c.title, (c.core||c.idea||[]).join(' '), c.example, c.why, c.remember, c.mistake].join(' ');
+        if(String(blob).toLowerCase().indexOf(t) >= 0)
+          out.push({sid:s.id, stitle:s.title, type:'جزء', label:(c.title || ('جزء '+(ci+1))), sub:sec.title, cid:c.id});
+      });
+    });
+    (s.terms||[]).forEach(x=>{
+      if((x.en+' '+x.ar+' '+x.line).toLowerCase().indexOf(t) >= 0)
+        out.push({sid:s.id, stitle:s.title, type:'مصطلح', label:x.en, sub:x.ar});
+    });
+    (s.mcq||[]).forEach(q=>{
+      if(String(q.q).toLowerCase().indexOf(t) >= 0)
+        out.push({sid:s.id, stitle:s.title, type:'سؤال', label:String(q.q).slice(0,110), sub:''});
+    });
+    (s.essays||[]).concat(s.short||[]).forEach(q=>{
+      if(String(q.q).toLowerCase().indexOf(t) >= 0)
+        out.push({sid:s.id, stitle:s.title, type:'مقالي', label:String(q.q).slice(0,110), sub:''});
+    });
+  });
+  if(!out.length) return '<div class="empty"><h3>مفيش نتائج</h3><p>جرب كلمة تانية أو أقصر.</p></div>';
+  const seen = out.slice(0,80);
+  return '<p class="small" style="margin:12px 0 6px">'+out.length+' نتيجة</p><div class="list">'+
+    seen.map(r=>'<button class="srow" data-sgo="'+r.sid+'|'+(r.cid||'')+'">'+
+      '<div class="stype">'+r.type+' · '+esc(r.stitle)+'</div>'+
+      '<div class="slabel"'+dirOf(r.label)+'>'+esc(r.label)+'</div>'+
+      (r.sub?'<div class="ssub">'+esc(r.sub)+'</div>':'')+'</button>').join('')+'</div>';
+}
+function viewSearch(){
+  return '<div class="sbar"><button class="iconbtn" data-back="1">'+arw('r')+'</button><div class="tt">بحث</div><div style="width:42px"></div></div>'+
+    '<div class="sbox"><input class="sinput" id="sinput" value="'+esc(UI.q||'')+'" placeholder="جزء، مصطلح، أو سؤال…" autocomplete="off" inputmode="search"></div>'+
+    '<div id="sres">'+searchResults(UI.q||'')+'</div>';
+}
+
 /* ================= ROUTER ================= */
 let CUR = null;
 
@@ -699,6 +759,7 @@ function render(){
   if(parts[0]==='today'){ CUR=null; app.innerHTML = viewToday()+navBar('today'); window.scrollTo({top:0,behavior:'instant'}); return; }
   if(parts[0]==='subjects'){ CUR=null; app.innerHTML = viewSubjects()+navBar('subjects'); window.scrollTo({top:0,behavior:'instant'}); return; }
   if(parts[0]==='progress'){ CUR=null; app.innerHTML = viewProgress()+navBar('progress'); window.scrollTo({top:0,behavior:'instant'}); return; }
+  if(parts[0]==='search'){ CUR=null; app.innerHTML = viewSearch()+navBar('home'); window.scrollTo({top:0,behavior:'instant'}); return; }
   if(parts[0]==='s' && parts[1] && byId(parts[1])){
     const s = byId(parts[1]); CUR = s.id;
     const tab = parts[2] || 'learn';
@@ -761,7 +822,7 @@ function rerender(keep){
 }
 
 document.addEventListener('click', (e)=>{
-  const el = e.target.closest('[data-tab],[data-back],[data-close],[data-tm],[data-rv],[data-read],[data-check],[data-grade],[data-open],[data-hint],[data-pick],[data-qprev],[data-qnext],[data-qsubmit],[data-qhint],[data-restart],[data-qa],[data-len],[data-chq],[data-jump],[data-up],[data-dn],[data-fixstart],[data-plan],[data-preset],[data-ptab],[data-pnext],[data-grp]');
+  const el = e.target.closest('[data-tab],[data-back],[data-close],[data-tm],[data-rv],[data-read],[data-check],[data-grade],[data-open],[data-hint],[data-pick],[data-qprev],[data-qnext],[data-qsubmit],[data-qhint],[data-restart],[data-qa],[data-len],[data-chq],[data-jump],[data-up],[data-dn],[data-fixstart],[data-plan],[data-preset],[data-ptab],[data-pnext],[data-grp],[data-esy],[data-sgo]');
   if(!el) return;
   const d = el.dataset;
   const s = CUR ? byId(CUR) : null;
@@ -797,16 +858,31 @@ document.addEventListener('click', (e)=>{
     return;
   }
 
-  if(d.grade && s){
-    const p = prog(s.id);
-    const due = s.terms.map(t=>({t,box:(p.terms[t.id]&&p.terms[t.id].box)||0})).filter(x=>x.box<3).sort((a,b)=>a.box-b.box);
-    if(!due.length) return;
-    const card = due[0].t; const ok = d.grade==='1';
-    const prev = p.terms[card.id] || {box:0,right:0,wrong:0};
-    p.terms[card.id] = { box: ok?Math.min(3,prev.box+1):0, right:prev.right+(ok?1:0), wrong:prev.wrong+(ok?0:1) };
-    save(); rerender(true); return;
+  if(d.grade && s){ gradeTerm(s, d.grade==='1'); return; }
+  if(d.esy && s){
+    UI.essayIdx = UI.essayIdx || {};
+    const st2 = s.essays.length + s.short.length;
+    UI.essayIdx[s.id] = Math.min(Math.max(0, Number(d.esy)), st2-1);
+    rerender(true); return;
   }
-
+  if(d.sgo){
+    const pr = String(d.sgo).split('|');
+    const sid = pr[0], cid = pr[1];
+    const s2 = byId(sid);
+    if(s2 && cid){
+      const secIdx = s2.sections.findIndex(x=>x.chunks.some(c=>c.id===cid));
+      if(secIdx >= 0){
+        const ci = s2.sections[secIdx].chunks.findIndex(c=>c.id===cid);
+        UI.grpSel = UI.grpSel || {}; UI.grpOpen = UI.grpOpen || {}; UI.chunkSel = UI.chunkSel || {};
+        UI.grpSel['ch-'+(secIdx+1)] = Math.floor(ci/5);
+        UI.grpOpen['ch-'+(secIdx+1)] = true;
+        UI.chunkSel['ch-'+(secIdx+1)] = cid;
+      }
+    }
+    go(s2 ? '#/s/'+sid : '#/');
+    setTimeout(()=>{ const el3 = cid ? document.getElementById(cid) : null; if(el3) el3.scrollIntoView({block:'start'}); }, 320);
+    return;
+  }
   if(d.grp && s){
     const chap = el.closest('.chap');
     const nn = Number(d.ch);
@@ -903,15 +979,57 @@ document.addEventListener('change', (e)=>{
 });
 
 document.addEventListener('input', (e)=>{
+  if(e.target && e.target.id==='sinput'){
+    UI.q = e.target.value;
+    const box = document.getElementById('sres');
+    if(box) box.innerHTML = searchResults(UI.q);
+    return;
+  }
   const t = e.target;
   if(t && t.dataset && t.dataset.draft && CUR){
     const p = prog(CUR); p.drafts[t.dataset.draft] = t.value; save();
   }
 });
 
+let SWP = null;
+document.addEventListener('pointerdown', (e)=>{
+  const c = e.target.closest('#flip'); if(!c || !CUR) return;
+  SWP = { x:e.clientX, y:e.clientY, el:c, dx:0, moved:false };
+  c.style.transition = 'none';
+});
+document.addEventListener('pointermove', (e)=>{
+  if(!SWP) return;
+  const dx = e.clientX - SWP.x, dy = e.clientY - SWP.y;
+  if(!SWP.moved && Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy)) SWP.moved = true;
+  if(!SWP.moved) return;
+  SWP.dx = dx;
+  SWP.el.style.transform = 'translateX('+dx+'px) rotate('+(dx/24)+'deg)';
+  SWP.el.style.opacity = String(Math.max(.35, 1-Math.abs(dx)/300));
+});
+document.addEventListener('pointerup', ()=>{
+  if(!SWP) return;
+  const el = SWP.el, dx = SWP.dx, moved = SWP.moved;
+  SWP = null;
+  el.style.transition = 'transform .24s ease, opacity .24s ease';
+  if(moved && Math.abs(dx) > 85){
+    const know = dx > 0;
+    el.style.transform = 'translateX('+(know?420:-420)+'px) rotate('+(dx/18)+'deg)';
+    el.style.opacity = '0';
+    window.__swAllow = false;
+    setTimeout(()=>{
+      if(!CUR) return;
+      const s2 = byId(CUR);
+      if(s2 && location.hash.indexOf('terms') > 0) gradeTerm(s2, know);
+    }, 200);
+  } else {
+    el.style.transform = ''; el.style.opacity = '';
+    window.__swAllow = !moved;
+  }
+});
 document.addEventListener('click', (e)=>{
   const f = e.target.closest('#flip');
   if(!f || !CUR) return;
+  if(window.__swAllow === false){ window.__swAllow = true; return; }
   const s = byId(CUR); const p = prog(s.id);
   const due = s.terms.map(t=>({t,box:(p.terms[t.id]&&p.terms[t.id].box)||0})).filter(x=>x.box<3).sort((a,b)=>a.box-b.box);
   if(!due.length) return;

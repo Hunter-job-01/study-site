@@ -480,3 +480,42 @@ html{scroll-padding-top:138px;scroll-padding-bottom:96px}
 .pgroup.on i{color:var(--accent2)}
 .chq{margin-top:16px;width:100%}
 .arw{width:13px;height:13px;vertical-align:-2px;margin:0 4px}
+
+/* ---- search ---- */
+.searchbar{display:flex;align-items:center;gap:9px;padding:12px 14px;margin:2px 0 14px;
+  border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--dim);font-size:13px}
+.searchbar svg{color:var(--muted)}
+.sbox{margin:12px 0 4px}
+.sinput{width:100%;padding:14px 16px;border-radius:14px;background:var(--surface);
+  border:1px solid var(--line2);color:var(--text);font-size:15px;outline:none}
+.sinput:focus{border-color:var(--accent)}
+.srow{display:block;width:100%;text-align:right;padding:12px 14px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--line);color:var(--text);margin-bottom:8px}
+.srow:active{transform:scale(.99)}
+.stype{font-size:11px;font-weight:700;color:var(--accent2);margin-bottom:4px}
+.slabel{font-size:14px;font-weight:600;line-height:1.5}
+.ssub{font-size:12px;color:var(--dim);margin-top:3px}
+
+/* ---- swipe deck ---- */
+.deckmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin:14px 0 8px}
+.deck{position:relative;height:230px;margin:6px 0 10px}
+.deckcard{position:absolute;inset:0;border-radius:20px;padding:22px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;background:var(--surface);
+  border:1px solid var(--line2);box-shadow:0 22px 40px -28px rgba(0,0,0,.9)}
+.deckcard .en{font-size:21px;font-weight:700;line-height:1.5;color:var(--text)}
+.deckcard .ar{font-size:19px;font-weight:700;color:var(--accent2);margin-top:10px}
+.deckcard .ln{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+.deckcard .tip{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:11.5px;color:var(--dim)}
+.deckcard.b1{transform:translateY(9px) scale(.965);opacity:.55}
+.deckcard.b2{transform:translateY(17px) scale(.93);opacity:.3}
+.deckcard.top{touch-action:pan-y;cursor:grab;will-change:transform}
+.swipehint{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);margin:0 4px 12px}
+.swipehint span{display:flex;align-items:center;gap:2px}
+
+/* ---- essay one at a time ---- */
+.ecard{padding:18px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.ehead{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);margin-bottom:10px}
+.ehead b{color:var(--accent2);font-weight:700}
+.ebar{display:flex;gap:10px;margin-top:14px}
+.ebar .btn{flex:1}
+.ebar .btn[disabled]{opacity:.4}
