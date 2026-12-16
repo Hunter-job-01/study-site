@@ -519,3 +519,14 @@ html{scroll-padding-top:138px;scroll-padding-bottom:96px}
 .ebar{display:flex;gap:10px;margin-top:14px}
 .ebar .btn{flex:1}
 .ebar .btn[disabled]{opacity:.4}
+
+/* ---- audit fixes ---- */
+.plain{unicode-bidi:plaintext}
+.hl{outline:2px solid var(--accent);outline-offset:3px;border-radius:12px;
+  animation:hlpulse 1.4s ease 2}
+@keyframes hlpulse{0%,100%{outline-color:rgba(124,92,255,.35)}50%{outline-color:rgba(124,92,255,1)}}
+.ptab{min-width:44px;height:44px;padding:0 13px;font-size:14px}
+.mv{width:44px;height:44px;border-radius:12px;font-size:16px}
+.mvwrap{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.orow{align-items:center;gap:10px}
+.deckcard.b1 .en,.deckcard.b2 .en{visibility:hidden}
