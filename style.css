@@ -421,3 +421,9 @@ a{color:inherit;text-decoration:none}
 .prow .pb i{display:block;height:100%;border-radius:99px;background:var(--c)}
 .prow b{font-size:10.5px;color:var(--dim);width:34px;text-align:left;direction:ltr}
 .qnav{bottom:calc(72px + var(--safe-b));padding-bottom:12px;margin-bottom:6px}
+
+/* ---- sticky offset: nothing hides under the sticky bars ---- */
+html{scroll-padding-top:138px;scroll-padding-bottom:96px}
+.chap,.chunk{scroll-margin-top:138px}
+.qcard{scroll-margin-top:66px}
+.result{scroll-margin-top:64px}
