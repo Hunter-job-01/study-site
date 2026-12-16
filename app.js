@@ -233,9 +233,15 @@ function viewReview(s){
       '<div class="a">'+(q.answer||[]).map(a=>'<p'+dirOf(a)+'>'+esc(a)+'</p>').join('')+'</div></div>').join('')+'</div>';
   } else {
     const arr = s.open||[];
-    body = arr.length ? '<p class="small" style="margin:0 0 10px">الأسئلة دي جاية من الملفات من غير مفتاح إجابة، فمفيش نموذج. اكتب إجابتك من الشرح.</p>'+
-      '<div class="list">'+arr.map((q,i)=>'<div class="item"><div class="q"'+dirOf(q.q)+'>'+(i+1)+'. '+esc(q.q)+'</div>'+
-      '<span class="tagx">مفيش إجابة نموذجية</span></div>').join('')+'</div>'
+    const done = arr.filter(q=>q.answer&&q.answer.length).length;
+    body = arr.length ? '<p class="small" style="margin:0 0 10px">الأسئلة دي جاية من الملفات من غير مفتاح إجابة. '+
+        (done ? 'كتبنا إجابة لـ '+done+' سؤال منهم من ملفات المادة نفسها وذكرنا المصدر، والباقي لسه من غير نموذج.' : 'لسه مفيش إجابة نموذجية لأي سؤال منهم.')+'</p>'+
+      '<div class="list">'+arr.map((q,i)=>{
+        const has=q.answer&&q.answer.length;
+        return '<div class="item"><div class="q"'+dirOf(q.q)+'>'+(i+1)+'. '+esc(q.q)+'</div>'+
+          (has ? '<div class="a">'+q.answer.map(x=>'<p'+dirOf(x)+'>'+esc(x)+'</p>').join('')+'</div>'+(q.src?'<div class="src">'+esc(q.src)+'</div>':'')
+               : '<span class="tagx">مفيش إجابة نموذجية</span>')+'</div>';
+      }).join('')+'</div>'
       : '<div class="empty"><h3>مفيش أسئلة مفتوحة</h3><p>كل أسئلة المادة دي ليها إجابة.</p></div>';
   }
   return seg+body;
