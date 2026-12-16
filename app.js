@@ -224,7 +224,7 @@ function viewReview(s){
   if(UI.review==='mcq'){
     body = '<div class="list">'+s.mcq.map((q,i)=>{
       const opts = q.options.map((o,oi)=>'<div class="'+(oi===q.correct?'a':'ln')+'" style="font-size:13px;margin-top:4px;'+(oi===q.correct?'':'color:#8A93A6')+'">'+(oi===q.correct?'✓ ':'')+esc(o)+'</div>').join('');
-      return '<div class="item"><div class="q"'+dirOf(q.q)+'>'+(i+1)+'. '+esc(q.q)+'</div>'+opts+
+      return '<div class="item"><div class="q"'+dirOf(q.q)+'>'+(i+1)+'. '+esc(q.q)+'</div>'+(q.lecture?'<span class="lectag">'+esc(q.lecture)+'</span>':'')+opts+
         (q.why?'<p class="small" style="margin-top:8px;color:#9FEBC6">'+esc(q.why)+'</p>':'')+'</div>';
     }).join('')+'</div>';
   } else if(UI.review==='essay' || UI.review==='short'){
@@ -319,7 +319,7 @@ function viewResult(s, st){
   const head = pct>=90?'وحش، جاهز للامتحان':(pct>=75?'شغل حلو':(pct>=50?'محتاج مراجعة':'لسه بدري'));
   const sub = pct>=90?'جاهز للامتحان. ثبّت بمذاكرة خفيفة.':(pct>=75?'قريب جدًا. راجع اللي غلطت فيه وخلاص.':(pct>=50?'راجع الشرح في الأجزاء اللي غلطت فيها.':'متبدأش بالأسئلة، اقرأ الشرح الأول.'));
   const wrongHtml = wrong.slice(0,40).map(({q,i})=>
-    '<div class="wrong"><p class="wq"'+dirOf(q.q)+'>'+(i+1)+'. '+esc(q.q)+'</p>'+
+    '<div class="wrong"><p class="wq"'+dirOf(q.q)+'>'+(i+1)+'. '+esc(q.q)+'</p>'+(q.lecture?'<span class="lectag">'+esc(q.lecture)+'</span>':'')+
     '<p class="wa bad"'+dirOf(st.answers[i]!==null?q.options[st.answers[i]]:'')+'>إجابتك: '+(st.answers[i]===null?'سيبتها فاضية':esc(q.options[st.answers[i]]))+'</p>'+
     '<p class="wa ok"'+dirOf(q.options[q.correct])+'>الصح: '+esc(q.options[q.correct])+'</p>'+
     (q.why?'<p class="wy">'+esc(q.why)+'</p>':'')+'</div>').join('');
