@@ -38,7 +38,9 @@ function dirOf(t){
   const s=String(t||''), lat=(s.match(/[A-Za-z]/g)||[]).length, ara=(s.match(/[\u0600-\u06FF]/g)||[]).length;
   return lat>ara ? ' class="ltr"' : '';
 }
-function daysLeft(iso){ return Math.ceil((new Date(iso).getTime()-Date.now())/86400000); }
+const TZ = 'Africa/Cairo';
+function cairoDay(d){ try { return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(d); } catch(e){ return d.toISOString().slice(0,10); } }
+function daysLeft(iso){ const a = new Date(cairoDay(new Date())+'T00:00:00Z'), b = new Date(cairoDay(new Date(iso))+'T00:00:00Z'); return Math.round((b-a)/86400000); }
 function cdHtml(d, compact){
   if(d<0) return '<span class="pre">امتحانك خلص</span>';
   if(d===0) return '<span class="pre">'+(compact?'النهاردة':'امتحانك النهاردة')+'</span>';
@@ -49,9 +51,9 @@ function cdHtml(d, compact){
   return pre+'<b>'+d+'</b><span>يوم</span>';
 }
 function examLabel(iso){
-  try { return new Date(iso).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}); } catch(e){ return iso.slice(0,10); }
+  try { return new Date(iso).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:TZ}); } catch(e){ return iso.slice(0,10); }
 }
-function examTime(iso){ try { return new Date(iso).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}); } catch(e){ return ''; } }
+function examTime(iso){ try { return new Date(iso).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:TZ})+' بتوقيت القاهرة'; } catch(e){ return ''; } }
 function qTotal(s){ return s.mcq.length + (s.essays||[]).length + (s.short||[]).length + (s.open||[]).length; }
 function chunksOf(s){ return s.sections.reduce((n,sec)=>n+sec.chunks.length,0); }
 function termsKnown(s){ return s.terms.filter(t=>((prog(s.id).terms[t.id]&&prog(s.id).terms[t.id].box)||0)>=3).length; }
