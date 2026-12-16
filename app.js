@@ -224,8 +224,9 @@ function viewSubject(s, tab){
   else if(tab==='essay') body = viewEssay(s);
   else body = viewReview(s);
 
-  const cta = (tab!=='learn' || true) && s.mcq.length
-    ? '<div class="cta-fixed"><div class="inner"><a class="btn primary" href="#/s/'+s.id+'/quiz">ابدأ الاختبار · '+s.mcq.length+' سؤال</a></div></div>'
+  const cta = s.mcq.length
+    ? '<div class="cta-inline"><a class="btn primary" href="#/s/'+s.id+'/quiz">ابدأ اختبار المادة · '+s.mcq.length+' سؤال</a>'+
+      (wrongIds(s).length?'<a class="btn ghost" href="#/s/'+s.id+'/fix">ذاكر اللي غلطت فيه · '+wrongIds(s).length+'</a>':'')+'</div>'
     : '';
   return '<div class="screen" style="'+vars(s.id)+'">'+
     '<div class="sbar"><button class="iconbtn" data-back="1">→</button><div class="tt">'+esc(s.title)+'</div>'+
