@@ -468,8 +468,6 @@ fetch('data.json').then(r => r.json()).then(all => {
 (function(){
   var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  var EXAMS=[['2026-12-20','تطبيقات الإنترنت والمنصات الإلكترونية'],['2026-12-24','محاسبة التكاليف'],
-             ['2026-12-29','التفكير الإبتكاري'],['2027-01-03','مبادئ التسويق'],['2027-01-10','لغة الأعمال بالإنجليزية']];
   var fmt;
   try{ fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }catch(e){ fmt=null; }
   function parts(dt){ if(!fmt) return null; var o={}; fmt.formatToParts(dt).forEach(function(p){ o[p.type]=p.value; }); return o; }
@@ -481,14 +479,7 @@ fetch('data.json').then(r => r.json()).then(all => {
     var now=new Date(), a=arDate(now);
     var c=document.getElementById('clockbar'); if(c) c.textContent=a.day+' '+a.date+' · '+a.time;
     var e=document.getElementById('exambar'); if(!e) return;
-    var next=null;
-    for(var i=0;i<EXAMS.length;i++){
-      var t=new Date(EXAMS[i][0]+'T13:00:00+02:00');
-      if(t.getTime()+7200000>now.getTime()){ next={t:t,name:EXAMS[i][1]}; break; }
-    }
-    if(!next){ e.textContent=''; return; }
-    var b=arDate(next.t);
-    e.textContent='الامتحان: '+b.day+' '+b.date+' · '+b.time;
+    e.textContent='امتحان التكاليف: الخميس 24 ديسمبر 2026 · 1:00 – 3:00 م';
   }
   draw(); setInterval(draw,1000);
   document.addEventListener('visibilitychange',draw);
