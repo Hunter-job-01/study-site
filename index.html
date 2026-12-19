@@ -12,8 +12,40 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div aria-live="off" style="position:sticky;top:0;z-index:60;display:flex;justify-content:center;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;font-family:Cairo,system-ui,sans-serif;font-size:12px;font-weight:700;color:#9FB2C6;background:rgba(7,8,12,.82);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06);letter-spacing:.2px;flex-direction:column;gap:1px;line-height:1.5"><span id="clockbar">—</span><span id="exambar" style="font-size:11px;font-weight:800;color:#7FD8E8">—</span></div>
 <div class="bg-glow" aria-hidden="true"></div>
 <main id="app" class="app"></main>
 <script src="app.js"></script>
+
+<script>
+(function(){
+  var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var EXAMS=[['2026-12-20','تطبيقات الإنترنت والمنصات الإلكترونية'],['2026-12-24','محاسبة التكاليف'],
+             ['2026-12-29','التفكير الإبتكاري'],['2027-01-03','مبادئ التسويق'],['2027-01-10','لغة الأعمال بالإنجليزية']];
+  var fmt;
+  try{ fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }catch(e){ fmt=null; }
+  function parts(dt){ if(!fmt) return null; var o={}; fmt.formatToParts(dt).forEach(function(p){ o[p.type]=p.value; }); return o; }
+  function arDate(dt){ var o=parts(dt); var d=new Date(Date.UTC(+o.year,+o.month-1,+o.day));
+    var h=+o.hour, ap=(h>=12?'م':'ص'), h12=h%12; if(h12===0) h12=12;
+    return {day:DAYS[d.getUTCDay()], date:parseInt(o.day,10)+' '+MONTHS[parseInt(o.month,10)-1]+' '+o.year,
+            time:h12+':'+o.minute+' '+ap, wd:d.getUTCDay(), d:+o.day, mo:+o.month, y:+o.year}; }
+  function draw(){
+    var now=new Date(), a=arDate(now);
+    var c=document.getElementById('clockbar'); if(c) c.textContent=a.day+' '+a.date+' · '+a.time;
+    var e=document.getElementById('exambar'); if(!e) return;
+    var next=null;
+    for(var i=0;i<EXAMS.length;i++){
+      var t=new Date(EXAMS[i][0]+'T13:00:00+02:00');
+      if(t.getTime()+7200000>now.getTime()){ next={t:t,name:EXAMS[i][1]}; break; }
+    }
+    if(!next){ e.textContent=''; return; }
+    var b=arDate(next.t);
+    e.textContent='الامتحان: '+b.day+' '+b.date+' · '+b.time;
+  }
+  draw(); setInterval(draw,1000);
+  document.addEventListener('visibilitychange',draw);
+})();
+</script>
 </body>
 </html>
