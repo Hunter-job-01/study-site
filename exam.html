@@ -33,8 +33,8 @@ box-shadow:0 26px 60px -40px rgba(34,211,238,.8)}
 .cd .b{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:8px 6px;text-align:center}
 .cd .b b{display:block;font-size:19px;font-weight:900;color:#fff;line-height:1.2;font-variant-numeric:tabular-nums}
 .cd .b span{font-size:10px;color:#9FB6BF;font-weight:700}
-.tabs{display:flex;gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:5px;margin-bottom:14px;position:sticky;top:8px;z-index:5;backdrop-filter:blur(10px)}
-.tabs button{flex:1;border:0;background:transparent;color:var(--mu);font-family:inherit;font-weight:800;font-size:12.5px;padding:9px 4px;border-radius:12px;cursor:pointer}
+.tabs{display:flex;gap:4px;overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:5px;margin-bottom:14px;position:sticky;top:8px;z-index:5;backdrop-filter:blur(10px)}
+.tabs button{flex:1 0 auto;min-width:52px;border:0;background:transparent;color:var(--mu);font-family:inherit;font-weight:800;font-size:12.5px;padding:9px 4px;border-radius:12px;cursor:pointer}
 .tabs button.on{background:var(--c);color:#04181C}
 .sec{display:none}
 .sec.on{display:block;animation:fade .25s ease both}
@@ -109,12 +109,16 @@ background:var(--c);color:#04181C}
     <button data-t="plan" class="on">الليلة</button>
     <button data-t="theory">النظري</button>
     <button data-t="prac">العملي</button>
-    <button data-t="quiz">اختبر نفسك</button>
+    <button data-t="terms">المصطلحات</button>
+    <button data-t="bank">الأسئلة</button>
+    <button data-t="quiz">اختبر</button>
   </div>
 
   <div class="sec on" id="s-plan"></div>
   <div class="sec" id="s-theory"></div>
   <div class="sec" id="s-prac"></div>
+  <div class="sec" id="s-terms"></div>
+  <div class="sec" id="s-bank"></div>
   <div class="sec" id="s-quiz"></div>
 
   <p class="note">كل حاجة هنا من ملفات الدكتور ومحاضراته.<br>تقدمك بيتحفظ على الجهاز ده لوحده.</p>
@@ -153,7 +157,7 @@ $('#tabs').addEventListener('click', e => {
 /* ---------- data ---------- */
 fetch('data.json').then(r => r.json()).then(all => {
   S = all.find(x => x.id === 'internet');
-  renderPlan(); renderTheory(); renderPrac(); renderQuiz();
+  renderPlan(); renderTheory(); renderPrac(); renderTerms(); renderBank(); renderQuiz();
 }).catch(() => {
   $('#s-plan').innerHTML = '<div class="card"><h3>الملف مش محمّل</h3><p class="p">افتح الصفحة من الموقع الأساسي عشان البيانات تحمّل.</p></div>';
 });
@@ -257,6 +261,80 @@ function renderPrac(){
     const code = (S.exercises[+b.dataset.copy].code||'');
     navigator.clipboard.writeText(code).then(()=>{b.textContent='اتنسخ ✓'; setTimeout(()=>b.textContent='انسخ الكود',1500);});
   });
+}
+
+/* ---------- terms ---------- */
+function renderTerms(){
+  const bySec = {};
+  (S.terms||[]).forEach(t => { const k = String(t.sec||'0'); (bySec[k]=bySec[k]||[]).push(t); });
+  let h = '<div class="card"><h3>المصطلحات</h3><p class="p mu">'+S.terms.length+' مصطلح. اللي جنبه ✓ يعني ثبّته.</p></div>';
+  Object.keys(bySec).sort((a,b)=>a-b).forEach(k => {
+    const sec = S.sections[+k-1];
+    h += '<div class="chap"><span class="n">'+k+'</span><h2>'+esc(sec?sec.title:'مصطلحات')+'</h2><span class="sub">'+bySec[k].length+'</span></div>';
+    bySec[k].forEach(t => {
+      const id = 't-' + t.id;
+      const done = P.read[id];
+      h += '<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">' +
+        '<div><b style="font-size:14px">'+esc(t.ar)+'</b>'+(t.en?'<span style="font-size:11.5px;color:#7FD8E8;font-weight:800;margin-right:8px">'+esc(t.en)+'</span>':'')+'</div>' +
+        '<label style="font-size:10.5px;color:var(--mu);cursor:pointer;white-space:nowrap"><input type="checkbox" data-read="'+id+'"'+(done?' checked':'')+' style="accent-color:#22D3EE;width:14px;height:14px;vertical-align:-2px"> ✓</label></div>' +
+        '<p class="p" style="margin-top:6px">'+esc(t.line)+'</p></div>';
+    });
+  });
+  $('#s-terms').innerHTML = h;
+  $('#s-terms').addEventListener('change', e => {
+    const k = e.target.dataset.read; if (!k) return; P.read[k] = e.target.checked; save();
+  });
+}
+
+/* ---------- bank ---------- */
+function renderBank(){
+  const groups = S.sections.map((sec, i) => {
+    const n = i + 1;
+    const qs = S.mcq.filter(q => String(q.sec) === String(n));
+    return {n, sec, qs};
+  }).filter(g => g.qs.length);
+  const essays = (S.essays||[]);
+  let h = '<div class="card"><h3>بنك الأسئلة</h3><p class="p mu">'+S.mcq.length+' سؤال اختيار وتصحيح، و'+essays.length+' سؤال مقالي — الإجابة الصح معلّمة في كل سؤال. اضغط الفصل يفتح.</p></div>';
+  groups.forEach(g => {
+    h += '<div class="card" style="padding:0"><button class="acc" data-acc="'+g.n+'" style="width:100%;background:transparent;border:0;color:inherit;font-family:inherit;text-align:right;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:800;font-size:14px">' +
+      '<span>'+esc(g.sec.title)+'</span><span style="font-size:11.5px;color:#7FD8E8">'+g.qs.length+' سؤال ↓</span></button>' +
+      '<div id="acc-'+g.n+'" style="display:none;padding:0 14px 14px"></div></div>';
+  });
+  if (essays.length){
+    h += '<div class="card" style="padding:0"><button class="acc" data-acc="e" style="width:100%;background:transparent;border:0;color:inherit;font-family:inherit;text-align:right;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:800;font-size:14px">' +
+      '<span>الأسئلة المقالية</span><span style="font-size:11.5px;color:#7FD8E8">'+essays.length+' سؤال ↓</span></button><div id="acc-e" style="display:none;padding:0 14px 14px"></div></div>';
+  }
+  $('#s-bank').innerHTML = h;
+  $('#s-bank').onclick = e => {
+    const b = e.target.closest('.acc'); if (!b) return;
+    const id = 'acc-' + b.dataset.acc;
+    const box = document.getElementById(id);
+    if (box.dataset.done) { box.style.display = box.style.display === 'none' ? 'block' : 'none'; return; }
+    const letters = ['أ','ب','ج','د','هـ'];
+    let html = '';
+    if (b.dataset.acc === 'e'){
+      essays.forEach((q,i) => {
+        html += '<div style="border-top:1px solid var(--ln);padding:12px 0"><div style="font-size:13px;font-weight:700">'+(i+1)+'. '+esc(q.q)+'</div>' +
+          '<div class="expl" style="margin-top:6px">'+(q.answer||[]).map(esc).join(' ')+'</div></div>';
+      });
+    } else {
+      const g = groups.find(x => String(x.n) === b.dataset.acc);
+      g.qs.forEach((q,i) => {
+        const c = +q.correct;
+        html += '<div style="border-top:1px solid var(--ln);padding:12px 0"><div style="font-size:13px;font-weight:700">'+(i+1)+'. '+esc(q.q)+'</div>';
+        if (q.options && q.options.length){
+          if (q.options.length === 2 && q.options[0] === 'صح')
+            html += '<div class="opt ok" style="margin-top:7px"><b>✓</b><span>'+esc(q.options[c])+'</span></div>';
+          else
+            html += '<div class="opts" style="margin-top:7px">'+q.options.map((o,oi)=>
+              '<div class="opt'+(oi===c?' ok':'')+'"><b>'+letters[oi]+'</b><span>'+esc(o)+'</span></div>').join('')+'</div>';
+        }
+        if (q.why) html += '<div class="expl">'+esc(q.why)+'</div>';
+        html += '</div>';
+      });
+    }
+    box.innerHTML = html; box.dataset.done = '1'; box.style.display = 'block';
+  };
 }
 
 /* ---------- quiz ---------- */
