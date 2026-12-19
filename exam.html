@@ -797,7 +797,7 @@ function renderChap(n){
   var qs=chapterChecks(S,m);
   var handover = (n===3) ? '<div class="card" style="border-color:rgba(34,211,238,.45)"><h3>خلاص النظري</h3>' +
       '<p class="p">اللي جاي عملي: HTML الأول، بعده CSS، وبعده JavaScript — بنفس الترتيب ده، وكل واحد فصل لوحده. العملي بيتسأل فيه أكواد وتنسيق، مش حفظ.</p></div>' : '';
-  var body = '<div class="card"><h3>'+esc(m.t)+'</h3><p class="p mu">'+esc(m.sub)+'</p></div>';
+  var body = '';
   chunks.forEach(function(x){ body += chunkCard(x.c, x.key, null); });
   if(qs.length){
     body += '<div class="note" style="border-style:solid"><h4>أسئلة الفصل · '+qs.length+' سؤال</h4>' +
@@ -811,9 +811,10 @@ function renderChap(n){
     body += '<div class="card"><h3><span class="figtag">بنك الدكتور</span>تعريفات لازم تعرفها بالاسم</h3>' +
       DEFS.map(function(x,i){ return '<div style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div style="font-size:12.5px;color:#D6DCE8">'+(i+1)+'. '+esc(x.d)+'</div><div style="font-size:12.4px;font-weight:800;color:#8FE9F7;margin-top:3px">'+esc(x.t)+'</div></div>'; }).join('') + '</div>';
   }
+  if(n===3) body += handover;
   var last = (n===6);
   body += '<div class="bar" style="margin-top:16px"><button class="btn" id="doneBtn" style="font-size:14.5px;padding:16px">'+(last?'خلصت الفصل — التمرينين':'خلصت الفصل — اللي بعده')+'</button></div>';
-  $('#s-chap').innerHTML = chapHead(n) + handover + body;
+  $('#s-chap').innerHTML = chapHead(n) + body;
   $('#s-chap').onclick = function(e){
     var o=e.target.closest('.opt');
     if(o){ var id=o.getAttribute('data-q'); var box=document.getElementById('ex-'+id); if(box) box.style.display='block';
