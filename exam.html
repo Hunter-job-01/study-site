@@ -101,6 +101,33 @@ background:var(--c);color:#04181C}
 .tbl th,.tbl td{border:1px solid var(--ln);padding:6px 8px;text-align:right;vertical-align:top}
 .tbl th{background:rgba(255,255,255,.045);color:#8FE9F7;font-size:11.5px;font-weight:800}
 .tbl td{color:#D6DCE8}
+
+/* ---- وضع الفصل الواحد: بسيط وواضح ---- */
+#s-start .card,#s-chap .card{background:transparent;border:0;border-radius:0;padding:0;margin:0 0 26px}
+#s-start .card h3,#s-chap .card h3{font-size:19px;font-weight:900;margin-bottom:8px}
+#s-chap .p{font-size:15.5px;line-height:2.05;color:#E3E8F2}
+#s-chap .ul li{font-size:15px;line-height:2;margin-bottom:9px;color:#E3E8F2}
+#s-chap .why{font-size:14px;line-height:1.95;border:0;padding:0;color:#A9B4C6;margin-top:10px}
+#s-chap .rem,#s-chap .mis{font-size:14.5px;line-height:1.95;border-radius:14px;padding:12px 14px;margin-top:14px}
+#s-chap .note{border:0;background:transparent;padding:0;margin-top:22px}
+#s-chap .note h4{font-size:15px;margin-bottom:10px}
+#s-chap .opt{font-size:14.5px;padding:13px 14px}
+#s-chap label{display:none}
+#s-chap .tag,#s-chap .figtag,#s-start .tag{display:none}
+#s-chap .tbl{font-size:13.5px}
+#s-chap .tbl th,#s-chap .tbl td{padding:10px 9px}
+#s-chap pre{font-size:12.5px}
+#s-chap .fig figcaption{font-size:13px;line-height:1.8}
+#s-chap .bar{margin-top:26px}
+#s-chap .btn{font-size:16px;padding:18px;border-radius:16px}
+.chapnum{font-size:13px;font-weight:900;color:#8FE9F7;letter-spacing:.5px}
+.chapttl{font-size:24px;font-weight:900;line-height:1.4;margin:4px 0 6px}
+.chapsub{font-size:14px;color:#A9B4C6;line-height:1.9}
+.prog{height:6px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--c);border-radius:99px}
+.progtxt{font-size:12.5px;color:var(--dm);font-weight:700;margin-top:7px}
+#s-start .btn{font-size:17px;padding:19px;border-radius:16px}
+#s-start .p{font-size:15px;line-height:2}
 </style>
 </head>
 <body>
@@ -119,18 +146,16 @@ background:var(--c);color:#04181C}
   </div>
 
   <div class="tabs" id="tabs">
-    <button data-t="plan" class="on">الليلة</button>
-    <button data-t="theory">النظري</button>
-    <button data-t="prac">العملي</button>
+    <button data-t="start" class="on">ابدأ</button>
+    <button data-t="chap">الفصل</button>
     <button data-t="terms">المصطلحات</button>
     <button data-t="bank">الأسئلة</button>
     <button data-t="quiz">اختبر</button>
     <button data-t="past">امتحان سابق</button>
   </div>
 
-  <div class="sec on" id="s-plan"></div>
-  <div class="sec" id="s-theory"></div>
-  <div class="sec" id="s-prac"></div>
+  <div class="sec on" id="s-start"></div>
+  <div class="sec" id="s-chap"></div>
   <div class="sec" id="s-terms"></div>
   <div class="sec" id="s-bank"></div>
   <div class="sec" id="s-past"><div class="card"><h3>امتحان سابق حقيقي</h3>
@@ -253,7 +278,8 @@ $('#tabs').addEventListener('click', e => {
 /* ---------- data ---------- */
 fetch('data.json').then(r => r.json()).then(all => {
   S = all.find(x => x.id === 'internet');
-  renderPlan(); renderTheory(); renderPrac(); renderTerms(); renderBank(); renderQuiz();
+  renderTerms(); renderBank(); renderQuiz();
+  if(window.renderStart) renderStart();
 }).catch(() => {
   $('#s-plan').innerHTML = '<div class="card"><h3>الملف مش محمّل</h3><p class="p">افتح الصفحة من الموقع الأساسي عشان البيانات تحمّل.</p></div>';
 });
@@ -682,6 +708,148 @@ function renderResult(){
 }
 </script>
 
+
+<script>
+'use strict';
+/* ---------- فصل فصل ---------- */
+var CHAPMETA = [
+ {n:1, t:'أمن الإنترنت', sub:'المخاطر، الفيروسات، التشفير، الحماية', secs:[3]},
+ {n:2, t:'المنصات الإلكترونية', sub:'المنصة، أنواعها، Moodle و Classroom', secs:[4]},
+ {n:3, t:'مستقبل الإنترنت', sub:'IoT، البلوك تشين، الذكاء الاصطناعي، Metaverse', secs:[5]},
+ {n:4, t:'HTML', sub:'الوسوم وهيكل الصفحة والنماذج', secs:[6], kind:'html'},
+ {n:5, t:'CSS', sub:'الربط والتنسيق والـbox model و flexbox', secs:[6], kind:'css'},
+ {n:6, t:'JavaScript', sub:'المتغيرات والأنواع والدوال والأحداث', secs:[6], kind:'js'}
+];
+function classifyChunk(c){
+  var t=((c.core||[]).join(' ')+' '+(c.remember||'')+' '+(c.why||'')+' '+((c.idea||[]).join(' '))).toLowerCase();
+  var css=(t.match(/css|لون|خط|تنسيق|selector|padding|margin|flex|border|خلفية/g)||[]).length;
+  var js=(t.match(/javascript|جافا|متغير|دالة|function|let|const|var|innertext|getelementbyid|onclick|شرط/g)||[]).length;
+  var html=(t.match(/html|وسم|tag|head|body|form|input|table|قائمة|عنوان/g)||[]).length;
+  if (js>=css && js>=html && js>0) return 'js';
+  if (css>html) return 'css';
+  return 'html';
+}
+function chapterChunks(S, m){
+  var out=[];
+  m.secs.forEach(function(sn){
+    var sec=S.sections[sn-1];
+    sec.chunks.forEach(function(c,i){
+      if (m.kind && classifyChunk(c)!==m.kind) return;
+      out.push({c:c, key:'c'+sn+'-'+i});
+    });
+  });
+  return out;
+}
+function chapterChecks(S, m){
+  var seen={}, out=[];
+  chapterChunks(S,m).forEach(function(x){
+    var cs=(window.CHECKS2||{})[x.key]||[];
+    cs.forEach(function(q){ if(!seen[q.q]){ seen[q.q]=1; out.push(q); } });
+  });
+  return out.slice(0,8);
+}
+function nextUnfinished(){
+  for (var i=0;i<6;i++){ if(!P.done||!P.done[CHAPMETA[i].n]) return CHAPMETA[i].n; }
+  return 7;
+}
+function chapHead(n){
+  var done=0; for(var i=1;i<=6;i++){ if(P.done&&P.done[i]) done++; }
+  var m=CHAPMETA[n-1];
+  return '<div style="margin-bottom:26px">' +
+    '<div class="chapnum">فصل '+n+' من 6</div>' +
+    '<div class="chapttl">'+esc(m.t)+'</div>' +
+    '<div class="chapsub">'+esc(m.sub)+'</div>' +
+    '<div class="prog"><i style="width:'+Math.round(done/6*100)+'%"></i></div>' +
+    '<div class="progtxt">خلصت '+done+' من 6 فصول</div></div>';
+}
+function renderStart(){
+  var n=nextUnfinished();
+  var done=0; for(var i=1;i<=6;i++){ if(P.done&&P.done[i]) done++; }
+  var label = n<=6 ? 'افتح فصل '+n+' — '+CHAPMETA[n-1].t : 'افتح التمرينين';
+  var list = CHAPMETA.map(function(m){
+    var ok = P.done&&P.done[m.n];
+    return '<div style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14.5px;color:'+(ok?'#B9F5D6':'#C9D0DE')+'">'+(ok?'✓ ':'')+m.n+'. '+esc(m.t)+'</div>';
+  }).join('');
+  $('#s-start').innerHTML =
+    '<div style="margin-bottom:22px"><div class="chapnum">مذاكرة بكرة · 6 فصول</div>' +
+      '<div class="chapttl">ابدأ منين؟</div>' +
+      '<div class="chapsub">دوس الزرار اللي تحت. هيفتحلك فصل واحد بس، تقراه وتدوس زرار واحد في آخره، وهكمل معاك لحد آخر فصل.</div>' +
+      '<div class="prog"><i style="width:'+Math.round(done/6*100)+'%"></i></div>' +
+      '<div class="progtxt">خلصت '+done+' من 6 فصول</div></div>' +
+    '<button class="btn" id="go" style="width:100%">'+label+'</button>' +
+    '<div style="margin-top:30px"><div style="font-size:15px;font-weight:800;margin-bottom:8px">فصولك بالترتيب</div>'+list+'</div>' +
+    '<div style="margin-top:24px;font-size:13.5px;color:var(--dm);line-height:1.9">التابات اللي فوق للحاجات التانية وقت ما تحب: المصطلحات، بنك الأسئلة، الاختبار، والامتحان القديم.</div>';
+  $('#s-start').onclick = function(e){ if(e.target.id==='go') openChap(n); };
+}
+function openChap(n){
+  P.cur = n; save();
+  document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.t==='chap'); });
+  document.querySelectorAll('.sec').forEach(function(x){ x.classList.remove('on'); });
+  $('#s-chap').classList.add('on');
+  renderChap(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderChap(n){
+  if(!S) return;
+  if(n===7) return renderExercises();
+  var m=CHAPMETA[n-1];
+  var chunks=chapterChunks(S,m);
+  var qs=chapterChecks(S,m);
+  var handover = (n===3) ? '<div class="card" style="border-color:rgba(34,211,238,.45)"><h3>خلاص النظري</h3>' +
+      '<p class="p">اللي جاي عملي: HTML الأول، بعده CSS، وبعده JavaScript — بنفس الترتيب ده، وكل واحد فصل لوحده. العملي بيتسأل فيه أكواد وتنسيق، مش حفظ.</p></div>' : '';
+  var body = '<div class="card"><h3>'+esc(m.t)+'</h3><p class="p mu">'+esc(m.sub)+'</p></div>';
+  chunks.forEach(function(x){ body += chunkCard(x.c, x.key, null); });
+  if(qs.length){
+    body += '<div class="note" style="border-style:solid"><h4>أسئلة الفصل · '+qs.length+' سؤال</h4>' +
+      qs.map(function(q,i){ return '<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)">' +
+        '<div style="font-size:12.6px;font-weight:700;color:#E6EAF2">'+(i+1)+'. '+esc(q.q)+'</div>' +
+        '<div style="margin-top:6px">'+q.options.map(function(o,oi){return '<div class="opt" style="margin-bottom:5px" data-a="'+(oi===q.correct?1:0)+'" data-q="ch-'+n+'-'+i+'"><b>'+['أ','ب','ج','د','هـ'][oi]+'</b><span>'+esc(o)+'</span></div>'}).join('')+'</div>' +
+        '<div id="ex-ch-'+n+'-'+i+'" style="display:none;font-size:12px;color:#B9F5D6;margin-top:5px">الإجابة: '+esc(q.options[q.correct])+(q.why?' — '+esc(q.why):'')+'</div>' +
+        '</div>'; }).join('') + '</div>';
+  }
+  if(n===1 && typeof DEFS!=='undefined' && DEFS.length){
+    body += '<div class="card"><h3><span class="figtag">بنك الدكتور</span>تعريفات لازم تعرفها بالاسم</h3>' +
+      DEFS.map(function(x,i){ return '<div style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div style="font-size:12.5px;color:#D6DCE8">'+(i+1)+'. '+esc(x.d)+'</div><div style="font-size:12.4px;font-weight:800;color:#8FE9F7;margin-top:3px">'+esc(x.t)+'</div></div>'; }).join('') + '</div>';
+  }
+  var last = (n===6);
+  body += '<div class="bar" style="margin-top:16px"><button class="btn" id="doneBtn" style="font-size:14.5px;padding:16px">'+(last?'خلصت الفصل — التمرينين':'خلصت الفصل — اللي بعده')+'</button></div>';
+  $('#s-chap').innerHTML = chapHead(n) + handover + body;
+  $('#s-chap').onclick = function(e){
+    var o=e.target.closest('.opt');
+    if(o){ var id=o.getAttribute('data-q'); var box=document.getElementById('ex-'+id); if(box) box.style.display='block';
+      o.classList.add(o.getAttribute('data-a')==='1'?'ok':'no'); return; }
+    if(e.target.id==='doneBtn'){ P.done=P.done||{}; P.done[n]=true; save(); openChap(n+1); }
+  };
+}
+function renderExercises(){
+  var body = '<div class="card"><h3>التمرينين العمليين</h3><p class="p">دول التمرينين اللي الدكتور بيجي منهم في العملي. الكود كامل، والحل بشرح كل سطر تحت الكود — افتحه لما تحاول لوحدك الأول.</p></div>';
+  (S.exercises||[]).forEach(function(ex,i){
+    body += '<div class="card"><h3>'+esc(ex.title)+'</h3>' +
+      (ex.note?'<p class="p mu">'+esc(ex.note)+'</p>':'') +
+      (ex.task?'<p class="p">'+esc(ex.task)+'</p>':'') +
+      '<ul class="ul">'+(ex.steps||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>' +
+      (ex.code?'<button class="copy" data-copy="'+i+'">انسخ الكود</button><pre id="code'+i+'">'+esc(ex.code)+'</pre>':'') +
+      '<div style="margin-top:10px"><button class="btn ghost" data-sol="'+ex.id+'">اعرض الحل وشرحه</button></div>' +
+      '<div id="sol-'+ex.id+'" style="display:none"></div></div>';
+  });
+  body += '<div class="bar" style="margin-top:16px"><button class="btn" id="toBank" style="font-size:14.5px;padding:16px">خلصت — افتح بنك الأسئلة</button></div>';
+  $('#s-chap').innerHTML = '<div class="card"><b style="font-size:15px">خطوة 7 · العملي</b><div style="font-size:11.5px;color:var(--dm);font-weight:700">بعد الفصول الستة</div></div>' + body;
+  $('#s-chap').onclick = function(e){
+    var b=e.target.closest('[data-sol]');
+    if(b){
+      var id=b.getAttribute('data-sol'); var box=document.getElementById('sol-'+id);
+      if(box.dataset.on){ box.style.display='none'; box.dataset.on=''; b.textContent='اعرض الحل وشرحه'; return; }
+      var so=(window.SOL||{})[id]||[];
+      box.innerHTML='<div class="note" style="border-style:solid"><h4><span class="figtag">الحل</span>شرح الكود سطر بسطر</h4>' +
+        so.map(function(r){ return '<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><code style="display:block;color:#8FE9F7;font-size:11.5px">'+r[0]+'</code><div style="font-size:12.4px;color:#D6DCE8;margin-top:3px">'+r[1]+'</div></div>'; }).join('') + '</div>';
+      box.style.display='block'; box.dataset.on='1'; b.textContent='اقفل الحل'; return;
+    }
+    var c=e.target.closest('.copy');
+    if(c){ var code=(S.exercises[+c.dataset.copy].code||''); navigator.clipboard.writeText(code).then(function(){c.textContent='اتنسخ ✓'; setTimeout(function(){c.textContent='انسخ الكود'},1500);}); return; }
+    if(e.target.id==='toBank'){ document.querySelector('[data-t=bank]').click(); }
+  };
+}
+</script>
 <script>
 (function(){
   var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
