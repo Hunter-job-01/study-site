@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ليلة الامتحان · محاسبة التكاليف</title>
+<meta name="theme-color" content="#07080C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080C;--sf:#11141C;--sf2:#181C26;--ln:rgba(255,255,255,.07);--ln2:rgba(255,255,255,.13);
+--tx:#F4F6FB;--mu:#98A1B5;--dm:#6B7488;--c:#F7B955;--cs:rgba(247,185,85,.13);--cl:rgba(247,185,85,.36);
+--ok:#2FD98B;--bad:#FF5470;--warn:#FFB020;--f:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--f);line-height:1.7;
+background-image:radial-gradient(70% 40% at 50% -10%,rgba(247,185,85,.13),transparent 70%),radial-gradient(40% 26% at 100% 0,rgba(255,138,76,.10),transparent 70%)}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px calc(84px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{margin:0;line-height:1.35;font-weight:800}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px}
+.top .back{width:38px;height:38px;border-radius:12px;background:var(--sf2);border:1px solid var(--ln);
+display:grid;place-items:center;font-size:16px;color:var(--mu)}
+.top .tt{font-size:14px;font-weight:700;color:var(--mu)}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:20px;margin-bottom:14px;
+background:linear-gradient(158deg,#33270D 0%,#1A1408 48%,#0A0D14 100%);border:1px solid rgba(247,185,85,.32);
+box-shadow:0 26px 60px -40px rgba(247,185,85,.72)}
+.hero .lbl{font-size:11.5px;font-weight:800;color:#FBD99A;letter-spacing:.3px}
+.hero h1{font-size:23px;font-weight:900;margin:6px 0 2px}
+.hero .meta{font-size:12.5px;color:#B9A98D;font-weight:600}
+.cd{display:flex;gap:8px;margin-top:14px}
+.cd .b{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:8px 6px;text-align:center}
+.cd .b b{display:block;font-size:19px;font-weight:900;color:#fff;line-height:1.2;font-variant-numeric:tabular-nums}
+.cd .b span{font-size:10px;color:#B9A98D;font-weight:700}
+.tabs{display:flex;gap:4px;overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:5px;margin-bottom:14px;position:sticky;top:8px;z-index:5;backdrop-filter:blur(10px)}
+.tabs button{flex:1 0 auto;min-width:52px;border:0;background:transparent;color:var(--mu);font-family:inherit;font-weight:800;font-size:12.5px;padding:9px 4px;border-radius:12px;cursor:pointer}
+.tabs button.on{background:var(--c);color:#1B1206}
+.sec{display:none}
+.sec.on{display:block;animation:fade .25s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:15px 16px;margin-bottom:11px}
+.card h3{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.chap{margin:18px 0 10px;display:flex;align-items:baseline;gap:9px}
+.chap .n{font-size:11px;font-weight:900;color:#1B1206;background:var(--c);border-radius:8px;padding:2px 8px}
+.chap h2{font-size:17px;font-weight:900}
+.chap .sub{font-size:11.5px;color:var(--dm);font-weight:700}
+.p{font-size:13.5px;color:#C9D0DE;margin:8px 0 0}
+.p.mu{color:var(--mu)}
+.why{margin-top:9px;padding-right:10px;border-right:2px solid var(--cl);font-size:12.5px;color:#A9B4C6}
+.why b{color:#FBD99A;font-weight:800}
+.ul{margin:9px 0 0;padding:0;list-style:none}
+.ul li{position:relative;padding-right:16px;margin-bottom:5px;font-size:13px;color:#D6DCE8}
+.ul li:before{content:"";position:absolute;right:2px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--c);opacity:.75}
+.rem{margin-top:10px;background:var(--cs);border:1px solid var(--cl);border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:700;color:#FCEFD2}
+.mis{margin-top:8px;background:rgba(255,84,112,.09);border:1px solid rgba(255,84,112,.28);border-radius:12px;padding:9px 11px;font-size:12.5px;color:#FFC9D3}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;color:#FBD99A;background:var(--cs);border:1px solid var(--cl);border-radius:7px;padding:1px 7px;margin-left:6px}
+.plan{position:relative;padding-right:26px}
+.plan:before{content:"";position:absolute;right:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--cl),transparent)}
+.step{position:relative;margin-bottom:13px}
+.step:before{content:"";position:absolute;right:-21px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px rgba(247,185,85,.13)}
+.step.done:before{background:var(--ok);box-shadow:0 0 0 4px rgba(47,217,139,.16)}
+.step .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.step .h b{font-size:13.5px}
+.step .h i{font-style:normal;font-size:11px;color:var(--dm);font-weight:800;white-space:nowrap}
+.step p{margin:3px 0 0;font-size:12.5px;color:var(--mu)}
+.step label{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;color:var(--mu);cursor:pointer}
+.step input{accent-color:var(--c);width:15px;height:15px}
+pre{background:#0B0E16;border:1px solid var(--ln);border-radius:14px;padding:12px;overflow:auto;direction:ltr;text-align:left;
+font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;color:#D8E2F0;margin:9px 0 0;max-height:300px}
+.copy{float:left;font-size:10.5px;font-weight:800;color:#1B1206;background:var(--c);border:0;border-radius:8px;padding:4px 9px;cursor:pointer;font-family:inherit;margin-top:9px}
+.q{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:9px}
+.q .qh{display:flex;gap:9px;font-size:13.5px;font-weight:700;color:#E6EAF2}
+.q .qh i{font-style:normal;font-size:11px;font-weight:900;color:#1B1206;background:var(--c);border-radius:7px;padding:1px 7px;flex:0 0 auto;height:20px}
+.opts{display:grid;gap:7px;margin-top:10px}
+.opt{display:flex;gap:8px;align-items:flex-start;background:#0E121A;border:1px solid var(--ln);border-radius:12px;padding:9px 11px;font-size:12.5px;color:#CBD3E1;cursor:pointer}
+.opt.sel{border-color:var(--cl);background:rgba(247,185,85,.09)}
+.opt.ok{border-color:rgba(47,217,139,.5);background:rgba(47,217,139,.12);color:#B9F5D6}
+.opt.no{border-color:rgba(255,84,112,.45);background:rgba(255,84,112,.10);color:#FFC2CC}
+.opt b{font-size:11px;color:var(--dm);font-weight:900}
+.opt.ok b{color:var(--ok)}
+.expl{margin-top:8px;font-size:12px;color:var(--mu);border-right:2px solid var(--cl);padding-right:9px}
+.bar{display:flex;gap:8px;align-items:center;margin:12px 0}
+.btn{flex:1;border:0;border-radius:14px;padding:13px;font-family:inherit;font-weight:900;font-size:13.5px;cursor:pointer;
+background:var(--c);color:#1B1206}
+.btn.ghost{background:var(--sf2);color:var(--tx);border:1px solid var(--ln)}
+.res{background:linear-gradient(160deg,#0C2A22,#0A1218);border:1px solid rgba(47,217,139,.3);border-radius:18px;padding:16px;margin-bottom:12px}
+.res b{font-size:26px;font-weight:900;color:#B9F5D6}
+.note{font-size:11.5px;color:var(--dm);text-align:center;margin:18px 0 0;line-height:1.9}
+.pill{display:inline-block;font-size:11px;font-weight:800;color:var(--mu);background:var(--sf2);border:1px solid var(--ln);border-radius:99px;padding:3px 10px;margin:0 0 10px 6px}
+.fig{margin:12px 0 0;padding:0;border-radius:14px;overflow:hidden;background:var(--sf2);border:1px solid var(--ln2)}
+.fig img{display:block;width:100%;height:auto}
+.fig figcaption{font-size:11.8px;color:#CFC4AE;padding:9px 11px 10px;line-height:1.6}
+.figtag{display:inline-block;font-size:10px;font-weight:800;color:#1B1206;background:var(--c);border-radius:6px;padding:1px 6px;margin-left:6px}
+.note{margin-top:12px;border:1px dashed rgba(255,255,255,.22);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.note h4{font-size:12.5px;font-weight:800;color:#E7ECF7;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.note .row{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.note .row:last-child{border:0}
+.note code{font-family:ui-monospace,Menlo,monospace;color:#FBD99A;font-size:11.5px;direction:ltr;unicode-bidi:embed}
+
+/* ---- costing extras ---- */
+.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+.tbl th,.tbl td{border:1px solid var(--ln);padding:7px 8px;text-align:right;vertical-align:top}
+.tbl th{background:rgba(255,255,255,.045);font-size:11.5px;color:#FBD99A;font-weight:800}
+.tbl td b{color:#FCEFD2;font-weight:800}
+.tbl tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+.tbl .tot td{border-top:1px solid var(--cl);background:rgba(247,185,85,.08);font-weight:800;color:#FCEFD2}
+details.prob{background:var(--sf);border:1px solid var(--ln);border-radius:18px;margin-bottom:10px;overflow:hidden}
+details.prob[open]{border-color:var(--cl)}
+details.prob>summary{list-style:none;cursor:pointer;padding:14px 15px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.prob>summary::-webkit-details-marker{display:none}
+details.prob>summary b{font-size:13.5px;font-weight:800}
+details.prob>summary i{font-style:normal;font-size:11px;font-weight:800;color:#FBD99A;white-space:nowrap}
+.pb{padding:0 15px 15px}
+.pb h5{margin:12px 0 4px;font-size:12px;font-weight:900;color:#FBD99A;letter-spacing:.2px}
+.pb ol{margin:4px 0 0;padding-right:18px}
+.pb ol li{font-size:12.7px;color:#D6DCE8;margin-bottom:5px}
+.pb .st{background:#0E121A;border:1px solid var(--ln);border-radius:12px;padding:9px 11px;margin-top:8px}
+.pb .st b{display:block;font-size:12px;color:#FBD99A;margin-bottom:3px}
+.pb .st p{margin:2px 0;font-size:12.6px;color:#D6DCE8}
+.pb .fin{margin-top:10px;background:rgba(47,217,139,.09);border:1px solid rgba(47,217,139,.3);border-radius:12px;padding:9px 11px;font-size:12.8px;font-weight:800;color:#B9F5D6}
+.form{margin-top:9px;background:#0B0E16;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font-size:12.4px;color:#DCE3EF;line-height:1.9}
+.form b{color:#FBD99A}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="./" aria-label="الموقع">→</a>
+    <div style="text-align:center"><div class="tt">ليلة الامتحان · محاسبة التكاليف</div><div id="clockbar" style="font-size:11.5px;font-weight:800;color:#FBD99A;margin-top:1px">—</div><div id="exambar" style="font-size:10.5px;font-weight:700;color:#B9A98D;margin-top:1px">—</div></div>
+    <div style="width:38px"></div>
+  </div>
+
+  <div class="hero">
+    <div class="lbl">الامتحان الخميس 24 ديسمبر · 1:00 – 3:00 م</div>
+    <h1>محاسبة التكاليف</h1>
+    <div class="meta">المفاهيم والتصنيفات · سلوك التكلفة · المواد والأجور · التكاليف غير المباشرة · خمس مسائل بالخطوات</div>
+    <div class="cd" id="cd"></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="plan" class="on">الليلة</button>
+    <button data-t="theory">النظري</button>
+    <button data-t="probs">المسائل</button>
+    <button data-t="terms">المصطلحات</button>
+    <button data-t="bank">الأسئلة</button>
+    <button data-t="quiz">اختبر</button>
+  </div>
+
+  <div class="sec on" id="s-plan"></div>
+  <div class="sec" id="s-theory"></div>
+  <div class="sec" id="s-probs"><div class="card"><h3>قواعد الحل السريعة</h3><p class="p mu" style="font-size:12px">دي اللي بتتكرر في كل مسألة. احفظها قبل ما تبدأ.</p><div class="form"><div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>تكلفة الإنتاج</b><div style="font-size:12.4px;color:#D6DCE8">مواد مباشرة + أجور مباشرة + تكاليف صناعية غير مباشرة</div></div><div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>التكلفة الأولية</b><div style="font-size:12.4px;color:#D6DCE8">مواد مباشرة + أجور مباشرة</div></div><div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>التكلفة التحويلية</b><div style="font-size:12.4px;color:#D6DCE8">أجور مباشرة + تكاليف صناعية غير مباشرة</div></div><div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>معدل التغير (ب)</b><div style="font-size:12.4px;color:#D6DCE8">(تكلفة أعلى نشاط − تكلفة أقل نشاط) ÷ (أعلى حجم − أقل حجم)</div></div><div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>الشق الثابت (أ)</b><div style="font-size:12.4px;color:#D6DCE8">إجمالي التكلفة − (ب × حجم النشاط)</div></div><div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>تكلفة الشحنة</b><div style="font-size:12.4px;color:#D6DCE8">(الكمية × السعر − الخصم التجاري) + مصاريف النقل والشحن</div></div><div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>مكافأة هالس</b><div style="font-size:12.4px;color:#D6DCE8">50% × الوقت المتوفر × معدل أجر الساعة</div></div><div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>مكافأة روان</b><div style="font-size:12.4px;color:#D6DCE8">(الوقت المتوفر ÷ الوقت المعياري) × الوقت الفعلي × معدل أجر الساعة</div></div><div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>معدل التحميل</b><div style="font-size:12.4px;color:#D6DCE8">إجمالي التكاليف غير المباشرة للمركز ÷ الأساس</div></div><div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>هامش المساهمة</b><div style="font-size:12.4px;color:#D6DCE8">إيراد المبيعات − التكاليف المتغيرة</div></div><div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>صافي الدخل (المتغيرة)</b><div style="font-size:12.4px;color:#D6DCE8">هامش المساهمة − الأعباء الثابتة</div></div><div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>فرق الربح بين الطريقتين</b><div style="font-size:12.4px;color:#D6DCE8">التغير في التكاليف الثابتة المخزّنة</div></div></div></div><div class="card"><h3>خمس مسائل محلولة</h3><p class="p mu">من بنك المسائل المقالية. اضغط المسألة تفتح المعطيات والحل بالخطوات.</p></div><details class="prob"><summary><b>فصل تكلفة الصيانة بأعلى وأدنى مستوى نشاط</b><i>مسألة ١ · التكاليف المختلطة</i></summary><div class="pb"><h5>المعطيات</h5><ul class="ul"><li>بيانات تكلفة الصيانة وحجم النشاط (ساعات دوران الآلات) في إحدى المنشآت الصناعية خلال ستة أشهر:</li></ul><table class="tbl"><thead><tr><th>الشهر</th><th>ساعات الآلة</th><th>تكلفة الصيانة</th></tr></thead><tbody><tr><td>يناير</td><td>5,000</td><td>15,000 ج</td></tr><tr><td>فبراير <b>(أدنى نشاط)</b></td><td>4,000</td><td>13,000 ج</td></tr><tr><td>مارس</td><td>7,000</td><td>19,000 ج</td></tr><tr><td>أبريل <b>(أعلى نشاط)</b></td><td>10,000</td><td>25,000 ج</td></tr><tr><td>مايو</td><td>8,000</td><td>21,000 ج</td></tr><tr><td>يونيو</td><td>6,000</td><td>17,000 ج</td></tr></tbody></table><h5>المطلوب</h5><ol><li>حساب معدل التكلفة المتغيرة لساعة الدوران (ب).</li><li>حساب الشق الثابت (أ) وصياغة معادلة التكلفة المختلطة ص = أ + ب س.</li><li>التنبؤ بتكلفة الصيانة في يوليو لو حجم النشاط المخطط 12,000 ساعة آلة.</li></ol><h5>الحل بالخطوات</h5><div class="st"><b>١) حدّد الحدين: بالنشاط مش بالتكلفة</b><p>أعلى حجم نشاط = 10,000 ساعة (أبريل) وتكلفته 25,000 ج.</p><p>أدنى حجم نشاط = 4,000 ساعة (فبراير) وتكلفته 13,000 ج.</p><p>خد بالك: يناير تكلفته 15,000 وهي أعلى من فبراير، بس حجمه 5,000 مش أدنى حجم — فمش بنستخدمه.</p></div><div class="st"><b>٢) معدل التغير ب</b><p>ب = (تكلفة أعلى نشاط − تكلفة أدنى نشاط) ÷ (أعلى حجم − أدنى حجم)</p><p>ب = (25,000 − 13,000) ÷ (10,000 − 4,000) = 12,000 ÷ 6,000 = <b>2 جنيه / ساعة آلة</b>.</p></div><div class="st"><b>٣) الشق الثابت أ</b><p>أ = إجمالي التكلفة − (ب × حجم النشاط)</p><p>عند الحد الأدنى: أ = 13,000 − (2 × 4,000) = <b>5,000 جنيه</b>.</p><p>للتأكد عند الحد الأعلى: أ = 25,000 − (2 × 10,000) = 5,000 جنيه. ✔</p></div><div class="st"><b>٤) معادلة التكلفة المختلطة</b><p><b>ص = 5,000 + 2 س</b> — يعني 5,000 ثابتة في الشهر، و2 جنيه لكل ساعة آلة.</p></div><div class="st"><b>٥) التنبؤ ليوليو</b><p>ص = 5,000 + (2 × 12,000) = 5,000 + 24,000 = <b>29,000 جنيه</b>.</p></div><div class="fin">الناتج النهائي: ب = 2 ج/ساعة · أ = 5,000 ج · ص = 5,000 + 2س · تكلفة يوليو = 29,000 ج</div></div></details><details class="prob"><summary><b>أجر العامل محمود بطريقة هالس وطريقة روان</b><i>مسألة ٢ · الأجور والحوافز</i></summary><div class="pb"><h5>المعطيات</h5><ul class="ul"><li>معدل الإنتاج المعياري المحدد = 8 وحدات في الساعة.</li><li>معدل أجر الساعة العادي = 20 جنيه / ساعة.</li><li>عدد ساعات العمل الرسمية = 7 ساعات يوميًا.</li><li>نسبة علاوة الوقت الإضافي = 25% من أجر الساعة العادي.</li><li>العامل أنجز 80 وحدة إنتاج تام واستغرق 9 ساعات عمل فعلية (بسبب ظروف تشغيل عادية).</li></ul><h5>المطلوب</h5><ol><li>إجمالي الأجر المستحق وفق طريقة مكافأة هالس.</li><li>إجمالي الأجر المستحق وفق طريقة مكافأة روان.</li><li>المعالجة المحاسبية لعلاوة الوقت الإضافي والمفاضلة بين الطريقتين.</li></ol><h5>الحل بالخطوات</h5><div class="st"><b>١) التمهيد — الأجر العادي والوقت الإضافي</b><p>الأجر العادي الفعلي = 9 ساعات × 20 ج = <b>180 ج</b> (أجور مباشرة).</p><p>الساعات الإضافية = 9 − 7 = <b>2 ساعة</b>.</p><p>علاوة الوقت الإضافي = 2 × 20 × 25% = <b>10 ج</b>.</p><p>العلاوة دي بتتحمل كـ <b>أجور غير مباشرة</b> لأن سببها ظروف تشغيل عادية، مش إنتاج إضافي مقصود.</p></div><div class="st"><b>٢) الوقت المعياري والوقت المتوفر</b><p>الوقت المعياري لإنتاج 80 وحدة = 80 ÷ 8 = <b>10 ساعات معيارية</b>.</p><p>الوقت المتوفر (الموفر) = 10 − 9 = <b>1 ساعة</b>.</p></div><div class="st"><b>٣) طريقة هالس</b><p>مكافأة هالس = 50% × الوقت المتوفر × معدل أجر الساعة</p><p>= 50% × 1 × 20 = <b>10 جنيه</b>.</p><p>إجمالي الأجر = 180 + 10 + 10 = <b>200 جنيه / يوم</b>.</p></div><div class="st"><b>٤) طريقة روان</b><p>مكافأة روان = (الوقت المتوفر ÷ الوقت المعياري) × الوقت الفعلي × معدل أجر الساعة</p><p>= (1 ÷ 10) × 9 × 20 = <b>18 جنيه</b>.</p><p>إجمالي الأجر = 180 + 10 + 18 = <b>208 جنيه / يوم</b>.</p></div><div class="st"><b>٥) المفاضلة</b><p>روان أفضل للعامل: 208 ج مقابل 200 ج.</p><p>ومكافأة روان بتزيد بنسبة متدرجة مع زيادة الكفاءة وتوفير الوقت، فبتتلافى عيب ثبات نسبة الـ 50% في هالس.</p></div><div class="fin">هالس = 200 ج · روان = 208 ج · روان أفضل للعامل</div></div></details><details class="prob"><summary><b>بطاقة أستاذ الصنف (أ) وتسعير المنصرف بطريقة الوارد أولاً يُصرف أولاً</b><i>مسألة ٣ · المواد والمخازن</i></summary><div class="pb"><h5>المعطيات</h5><ul class="ul"><li>الإدارة بتطبّق طريقة الوارد أولاً يُصرف أولاً (FIFO).</li><li>1/12: رصيد أول المدة 500 وحدة بسعر 4 ج/وحدة.</li><li>5/12: وردت شحنة 600 وحدة بسعر 5 ج/وحدة، بخصم تجاري 10%، وسُدد عنها 900 ج مصاريف نقل وشحن.</li><li>6/12: رُدّ للمورد 100 وحدة من شحنة 5/12 لعدم مطابقتها للمواصفات.</li><li>10/12: صُرف للإنتاج 700 وحدة.</li><li>17/12: ارتجع للمخازن 100 وحدة من الكمية المصروفة يوم 10/12.</li><li>30/12: عند الجرد الفعلي ظهر عجز 50 وحدة (عجز طبيعي مسموح به).</li></ul><table class="tbl"><thead><tr><th>التاريخ</th><th>البيان</th><th>المنصرف</th><th>الوارد</th><th>الرصيد</th></tr></thead><tbody><tr><td>1/12</td><td>رصيد أول المدة</td><td>—</td><td>—</td><td>500 × 4 = 2,000</td></tr><tr><td>5/12</td><td>وارد جديد</td><td>—</td><td>600 × 6 = 3,600</td><td>500×4 + 600×6</td></tr><tr><td>6/12</td><td>مرتجع للمورد</td><td>(100 × 6) = (600)</td><td>—</td><td>500×4 + 500×6 = 5,000</td></tr><tr><td>10/12</td><td>صرف للإنتاج</td><td>500×4 + 200×6 = <b>3,200</b></td><td>—</td><td>300 × 6 = 1,800</td></tr><tr><td>17/12</td><td>مرتجع للمخزن</td><td>—</td><td>(100 × 6) = (600)</td><td>400 × 6 = 2,400</td></tr><tr><td>30/12</td><td>عجز طبيعي</td><td>50 × 6 = 300</td><td>—</td><td>350 × 6 = <b>2,100</b></td></tr></tbody></table><h5>المطلوب</h5><ol><li>إعداد بطاقة أستاذ الصنف (أ) وتسعير المنصرف ورصيد آخر المدة.</li><li>المعالجة المحاسبية للعجز المخزني.</li></ol><h5>الحل بالخطوات</h5><div class="st"><b>١) تكلفة الوحدة الواردة يوم 5/12</b><p>ثمن الشراء بعد الخصم = (600 × 5) − 10% = 3,000 − 300 = 2,700 ج.</p><p>تكلفة الشحنة الإجمالية = 2,700 + 900 نقل وشحن = <b>3,600 ج</b>.</p><p>تكلفة الوحدة = 3,600 ÷ 600 = <b>6 جنيه / وحدة</b>.</p></div><div class="st"><b>٢) البطاقة بالترتيب — كل صرف بياخد من الأقدم الأول</b><p>1/12 رصيد: 500 × 4 = 2,000 ج.</p><p>5/12 وارد: 600 × 6 = 3,600 ج → الرصيد 500×4 + 600×6.</p><p>6/12 مرتجع للمورد: 100 × 6 = 600 ج (بيتخصم من الشحنة الأخيرة، فالرصيد بقى 500×4 + 500×6).</p><p>10/12 صرف 700 وحدة: 500 × 4 = 2,000 + 200 × 6 = 1,200 → إجمالي المنصرف <b>3,200 ج</b>، والباقي 300 × 6 = 1,800 ج.</p><p>17/12 مرتجع للمخزن 100 وحدة: بترجع بسعر الصرف (6 ج) = 600 ج → الرصيد 400 × 6 = 2,400 ج.</p><p>30/12 عجز 50 وحدة: 50 × 6 = 300 ج → الرصيد النهائي 350 × 6 = <b>2,100 ج</b>.</p></div><div class="st"><b>٣) المعالجة المحاسبية للعجز</b><p>العجز الطبيعي بيتسجل في خانة المنصرف بسعر أحدث رسالة متاحة (6 ج) بقيمة 300 ج، وبيتحمل كبند <b>أعباء صناعية غير مباشرة</b>.</p><p>لو العجز غير طبيعي، بيتحمل كخسارة على أمين المخزن المتسبب.</p></div><div class="fin">المنصرف 3,200 ج · العجز الطبيعي 300 ج على غير المباشرة · رصيد آخر المدة 2,100 ج</div></div></details><details class="prob"><summary><b>توزيع تكاليف مراكز الخدمة ومعدلات التحميل للأمر الإنتاجي 101</b><i>مسألة ٤ · التكاليف غير المباشرة</i></summary><div class="pb"><h5>المعطيات</h5><ul class="ul"><li>المنشأة فيها مركزين إنتاج (التصنيع، التشطيب) ومركزين خدمة (الصيانة، القوى المحركة).</li><li>التكاليف الخاصة بمراكز الإنتاج: التصنيع 4,000 ج، التشطيب 6,000 ج.</li><li>إجمالي تكاليف مراكز الخدمة: الصيانة 2,200 ج، القوى المحركة 3,000 ج.</li><li>توزيع الخدمة بالطريقة الإجمالية بنسبة 3 : 2 لصالح التصنيع والتشطيب على التوالي.</li><li>أساس التحميل: التصنيع 500 ساعة دوران آلات، والتشطيب 1,000 ساعة عمل مباشر.</li><li>الأمر الإنتاجي 101: مواد مباشرة 7,000 ج، أجور مباشرة 3,000 ج، استلزم 100 ساعة آلات في التصنيع و50 ساعة عمل مباشر في التشطيب.</li></ul><table class="tbl"><thead><tr><th>المركز</th><th>تكاليف خاصة</th><th>نصيبه من الخدمة</th><th>الإجمالي</th><th>الأساس</th><th>معدل التحميل</th></tr></thead><tbody><tr><td>التصنيع</td><td>4,000</td><td>3,120</td><td>7,120</td><td>500 ساعة آلة</td><td>14.24 ج/ساعة</td></tr><tr><td>التشطيب</td><td>6,000</td><td>2,080</td><td>8,080</td><td>1,000 ساعة عمل</td><td>8.08 ج/ساعة</td></tr></tbody></table><h5>المطلوب</h5><ol><li>كشف توزيع تكاليف مراكز الخدمة وإجمالي تكاليف مراكز الإنتاج.</li><li>معدلات تحميل التكاليف غير المباشرة لمراكز الإنتاج.</li><li>إجمالي التكلفة الصناعية للأمر الإنتاجي 101.</li></ol><h5>الحل بالخطوات</h5><div class="st"><b>١) إجمالي تكاليف الخدمة</b><p>2,200 + 3,000 = <b>5,200 ج</b>.</p></div><div class="st"><b>٢) توزيع الخدمة بالطريقة الإجمالية</b><p>نصيب التصنيع = 5,200 × (3 ÷ 5) = <b>3,120 ج</b>.</p><p>نصيب التشطيب = 5,200 × (2 ÷ 5) = <b>2,080 ج</b>.</p><p>خد بالك: الإجمالية بتجمع كل الخدمات وتوزعها بأساس واحد وتتجاهل استفادة مراكز الخدمة من بعضها.</p></div><div class="st"><b>٣) إجمالي تكاليف مراكز الإنتاج</b><p>التصنيع = 4,000 + 3,120 = <b>7,120 ج</b>.</p><p>التشطيب = 6,000 + 2,080 = <b>8,080 ج</b>.</p></div><div class="st"><b>٤) معدل التحميل</b><p>معدل التحميل = إجمالي التكاليف غير المباشرة للمركز ÷ الأساس.</p><p>التصنيع = 7,120 ÷ 500 = <b>14.24 ج / ساعة آلة</b>.</p><p>التشطيب = 8,080 ÷ 1,000 = <b>8.08 ج / ساعة عمل مباشر</b>.</p></div><div class="st"><b>٥) تحميل الأمر 101</b><p>من التصنيع = 100 × 14.24 = <b>1,424 ج</b>.</p><p>من التشطيب = 50 × 8.08 = <b>404 ج</b>.</p><p>إجمالي التكلفة الصناعية = 7,000 مواد + 3,000 أجور + 1,424 + 404 = <b>11,828 ج</b>.</p></div><div class="fin">التكلفة الصناعية للأمر 101 = 11,828 ج</div></div></details><details class="prob"><summary><b>نفس البيانات بالطريقة الكلية وبالطريقة المتغيرة والفرق بينهم</b><i>مسألة ٥ · قائمة الدخل</i></summary><div class="pb"><h5>المعطيات</h5><ul class="ul"><li>الإنتاج الفعلي 8,000 وحدة، المبيعات 7,000 وحدة بسعر 60 ج/وحدة.</li><li>مخزون أول المدة 1,000 وحدة، ومخزون آخر المدة 2,000 وحدة.</li><li>تكلفة وحدة مخزون أول المدة بالطريقة الكلية 28 ج (17 ج مباشرة + 3 ج غ.م متغيرة + 8 ج غ.م ثابتة).</li><li>تكاليف صناعية خلال العام: مواد مباشرة 96,000 ج، أجور مباشرة 40,000 ج، غير مباشرة متغيرة 24,000 ج، غير مباشرة ثابتة 56,000 ج.</li><li>تكاليف تسويقية وإدارية: تسويقية مباشرة 14,000 ج، تسويقية متغيرة 7,000 ج، تسويقية ثابتة 10,000 ج، إدارية وتمويلية ثابتة 30,000 ج.</li></ul><table class="tbl"><thead><tr><th>البند</th><th>الطريقة المتغيرة</th><th>الطريقة الكلية</th></tr></thead><tbody><tr><td>إجمالي تكاليف الإنتاج خلال العام</td><td>160,000 ج</td><td>216,000 ج</td></tr><tr><td>(+) مخزون إنتاج تام أول الفترة</td><td>20,000 ج (1,000 × 20)</td><td>28,000 ج (1,000 × 28)</td></tr><tr><td>(−) مخزون إنتاج تام آخر الفترة</td><td>(40,000 ج) (2,000 × 20)</td><td>(54,000 ج) (2,000 × 27)</td></tr><tr><td><b>= تكلفة الإنتاج التام المباع</b></td><td><b>140,000 ج</b></td><td><b>190,000 ج</b></td></tr><tr><td>إيراد المبيعات (7,000 × 60)</td><td>420,000 ج</td><td>420,000 ج</td></tr><tr><td>(−) تكلفة المبيعات (إنتاجية + تسويقية)</td><td>(161,000 ج)</td><td>(221,000 ج)</td></tr><tr><td><b>= هامش المساهمة / مجمل الربح</b></td><td><b>259,000 ج</b></td><td><b>199,000 ج</b></td></tr><tr><td>(−) تكاليف إدارية وتمويلية ثابتة</td><td>(30,000 ج)</td><td>(30,000 ج)</td></tr><tr><td>(−) تكاليف صناعية غير مباشرة ثابتة</td><td>(56,000 ج) — بتتحمل كفترة</td><td>— (محملة جوه قائمة الإنتاج)</td></tr><tr><td>(−) تكاليف تسويقية ثابتة</td><td>(10,000 ج)</td><td>— (محملة بالتكلفة الكلية)</td></tr><tr><td><b>= صافي الدخل</b></td><td><b>163,000 ج</b></td><td><b>169,000 ج</b></td></tr></tbody></table><h5>المطلوب</h5><ol><li>قائمة تكاليف الإنتاج التام والمباع وقائمة الدخل بالطريقة الكلية.</li><li>نفس القوائم بالطريقة المتغيرة.</li><li>تفسير الفرق في صافي الدخل بين الطريقتين.</li></ol><h5>الحل بالخطوات</h5><div class="st"><b>١) تكلفة الوحدة خلال العام</b><p>المتغيرة = (96,000 + 40,000 + 24,000) ÷ 8,000 = 160,000 ÷ 8,000 = <b>20 ج/وحدة</b>.</p><p>الثابتة = 56,000 ÷ 8,000 = <b>7 ج/وحدة</b>.</p><p>الكلية = 20 + 7 = <b>27 ج/وحدة</b>.</p></div><div class="st"><b>٢) قائمة الإنتاج التام المباع</b><p>المتغيرة: 160,000 + 20,000 (أول المدة 1,000×20) − 40,000 (آخر المدة 2,000×20) = <b>140,000 ج</b>.</p><p>الكلية: 216,000 (160,000 + 56,000 ثابتة) + 28,000 (1,000×28) − 54,000 (2,000×27) = <b>190,000 ج</b>.</p></div><div class="st"><b>٣) قائمة الدخل</b><p>المتغيرة: 420,000 إيراد − (140,000 + 21,000 تسويقية) = 259,000 هامش مساهمة − 30,000 إدارية − 56,000 غ.م ثابتة − 10,000 تسويقية ثابتة = <b>163,000 ج</b>.</p><p>الكلية: 420,000 − (190,000 + 31,000 تسويقية) = 199,000 مجمل ربح − 30,000 إدارية = <b>169,000 ج</b>.</p></div><div class="st"><b>٤) تفسير الفرق</b><p>الفرق 6,000 ج لصالح الطريقة الكلية = التغير في التكاليف الثابتة المخزّنة: (7 × 2,000) − (8 × 1,000) = 14,000 − 8,000 = <b>6,000 ج</b>.</p><p>يعني زيادة المخزون في الطريقة الكلية أجّلت 14,000 ج تكاليف ثابتة للميزانية مقابل 8,000 ج كانت محتجزة في مخزون أول المدة، فاترحّل صافي 6,000 ج ومتحمّلش على دخل الفترة.</p></div><div class="fin">الفرق 6,000 ج لصالح الطريقة الكلية = التغير في التكاليف الثابتة المخزّنة</div></div></details></div>
+  <div class="sec" id="s-terms"></div>
+  <div class="sec" id="s-bank"></div>
+  <div class="sec" id="s-quiz"></div>
+
+  <p class="note">كل حاجة هنا من محاضرات الدكتور وبنك المسائل بتاعه.<br>تقدمك بيتحفظ على الجهاز ده لوحده.</p>
+</div>
+
+<script>
+const FIG1 = "figs/cost-1.jpg";
+const FIG2 = "figs/cost-2.jpg";
+const FIG3 = "figs/cost-3.jpg";
+</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY = 'exam.eve.costing.v1';
+let P = JSON.parse(localStorage.getItem(KEY) || '{}');
+P.steps = P.steps || {}; P.read = P.read || {};
+const save = () => localStorage.setItem(KEY, JSON.stringify(P));
+let S = null;
+
+/* ---------- countdown ---------- */
+const EXAM = new Date('2026-12-24T13:00:00+02:00');
+function tick(){
+  let d = EXAM - new Date(); if (d < 0) d = 0;
+  const h = Math.floor(d/3600000), m = Math.floor(d%3600000/60000), s = Math.floor(d%60000/1000);
+  const el = $('#cd'); if (!el) return;
+  el.innerHTML = [[h,'ساعة'],[m,'دقيقة'],[s,'ثانية']]
+    .map(x => '<div class="b"><b>'+String(x[0]).padStart(2,'0')+'</b><span>'+x[1]+'</span></div>').join('');
+}
+setInterval(tick, 1000); tick();
+
+/* ---------- tabs ---------- */
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.sec').forEach(x => x.classList.remove('on'));
+  $('#s-' + b.dataset.t).classList.add('on');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+
+/* ---------- titles للـ 23 جزء ---------- */
+const TITLES = [
+ 'يعني إيه محاسبة تكاليف؟', 'أهداف محاسبة التكاليف', 'وحدة التكلفة ومركز التكلفة',
+ 'التكلفة والنفقة', 'المصروف والخسارة',
+ 'مواد وأجور وخدمات — التبويب النوعي', 'مباشر وغير مباشر', 'الأولية والتحويلية بمثال المحاضرة',
+ 'المتغيرة والثابتة', 'المختلطة وفصلها بأعلى وأدنى مستوى', 'التفاضلية والقابلة للتحكم وتكاليف القرار',
+ 'فكرة التحميل بالتكلفة المتغيرة', 'خطوات الحل بالترتيب', 'قائمة التكاليف وقائمة الدخل المتغيرة',
+ 'الرقابة على المواد وتدفقها', 'تسعير المنصرف: الوارد أولاً والوارد أخيراً', 'المرتجعات والعجز المخزني',
+ 'أنظمة الأجر', 'الوقت الإضافي والمديري والمتوفر', 'هالس وروان بمثال المحاضرة',
+ 'التكاليف الإضافية ومراكزها', 'خطوات التحميل وأسس التوزيع', 'طرق إعادة التوزيع ومعدل التحميل'
+];
+
+/* ---------- figures + notes ---------- */
+const FIGS = {
+ 'c2-0': [{src: FIG1, cap: 'الفرق بين التكلفة والنفقة والمصروف: النفقة موارد مالية والتكلفة موارد اقتصادية، والمستنفَد مصروف في قائمة الدخل وغير المستنفَد رصيد في المركز المالي.'}],
+ 'c4-0': [{src: FIG2, cap: 'التكلفة المتغيرة: خط مستقيم يبدأ من نقطة الصفر، وكل زيادة في النشاط بزيادة في التكلفة بنفس المعدل.'},
+          {src: FIG3, cap: 'التكلفة الثابتة: خط أفقي موازي لمحور النشاط، وتفضل ثابتة في حدود المدى الملائم.'}]
+};
+const NOTES = {
+ 'c3-2': {title:'من المذكرة: معادلة تكلفة الإنتاج', rows:[
+   ['تكلفة الإنتاج','مواد مباشرة + أجور مباشرة + تكاليف صناعية غير مباشرة'],
+   ['التكلفة الأولية','مواد مباشرة + أجور مباشرة'],
+   ['التكلفة التحويلية','أجور مباشرة + تكاليف صناعية غير مباشرة']]},
+ 'c4-0': {title:'من المذكرة: صفات المتغيرة والثابتة', rows:[
+   ['المتغيرة','ص = ب س — تبدأ من الصفر وبتزيد مع كل وحدة، والمتغير للوحدة ثابت'],
+   ['الثابتة','ص = أ — خط أفقي في المدى الملائم، والثابت للوحدة بيقل مع زيادة النشاط'],
+   ['الاستخدام','المتغيرة للمفاضلة بين البدائل، والثابتة مش بتتغير بتغير حجم النشاط في المدى الملائم']]},
+ 'c4-1': {title:'من المذكرة: فصل التكلفة المختلطة', rows:[
+   ['معدل التغير ب','(تكلفة أعلى نشاط − تكلفة أقل نشاط) ÷ (أعلى حجم − أقل حجم)'],
+   ['المعادلة','ص = أ + ب س'],
+   ['الشق الثابت أ','إجمالي التكلفة − (ب × حجم النشاط)'],
+   ['الغلط','إنك تقسم إجمالي التكلفة على الحجم — ده متوسط مش معدل متغير']]},
+ 'c6-1': {title:'من المذكرة: تكلفة الشحنة الواردة', rows:[
+   ['ثمن الشراء','الكمية × السعر − الخصم التجاري'],
+   ['تكلفة الشحنة','ثمن الشراء + مصاريف النقل والشحن'],
+   ['تكلفة الوحدة','تكلفة الشحنة ÷ الكمية']]},
+ 'c7-2': {title:'من المذكرة: خطوات أجر العامل', rows:[
+   ['الأجر العادي','الساعات الفعلية × معدل أجر الساعة'],
+   ['الساعات الإضافية','الساعات الفعلية − الساعات الرسمية'],
+   ['علاوة الإضافي','الساعات الإضافية × معدل الساعة × نسبة العلاوة'],
+   ['الوقت المعياري','عدد الوحدات المنتجة ÷ معدل الإنتاج المعياري'],
+   ['الوقت المتوفر','الوقت المعياري − الوقت الفعلي']]}
+};
+function noteBlock(key){
+  const n = NOTES[key]; if(!n) return '';
+  return '<div class="note"><h4><span class="figtag">من المذكرة</span>' + esc(n.title) + '</h4>' +
+    n.rows.map(r => '<div style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)">' +
+      '<b style="font-size:11.5px;color:#FBD99A">' + esc(r[0]) + '</b>' +
+      '<div style="font-size:12.4px;color:#D6DCE8">' + esc(r[1]) + '</div></div>').join('') + '</div>';
+}
+function figBlock(key){
+  const fs = FIGS[key]; if(!fs) return '';
+  return fs.map(f => '<figure class="fig"><img src="' + f.src + '" alt="' + esc(f.cap) + '" loading="lazy" decoding="async">' +
+    '<figcaption><span class="figtag">من سلايد الدكتور</span>' + esc(f.cap) + '</figcaption></figure>').join('');
+}
+
+/* ---------- plan ---------- */
+const STEPS = [
+  ['١) النظري مرة واحدة — 25 دقيقة', 'اقرا الثمانية أبواب بسرعة في تاب «النظري»: المفاهيم، والتبويبات، وسلوك التكلفة، والتحميل، والمواد، والأجور، وغير المباشرة. مش تحفظ — افهم الفرق بين المفاهيم.'],
+  ['٢) التكاليف غير المباشرة — ساعة', 'الباب الثامن أكبر باب في بنك الأسئلة: مراكز الإنتاج والخدمة، أسس التوزيع، الطرق الأربعة، ومعدل التحميل.'],
+  ['٣) المسائل بورقة وقلم — ساعة ونص', 'تاب «المسائل»: خمس مسائل محلولة بالخطوات. اقرا المعطيات، حاول تحلها لوحدك، وبعدين افتح الحل. طريقة الحل هي اللي بتتسأل، مش الناتج.'],
+  ['٤) المصطلحات — 30 دقيقة', 'تاب «المصطلحات»: 79 مصطلح. علّم اللي ثبّته، وراجع اللي مش ثابت قبل النوم.'],
+  ['٥) اختبر نفسك — 30 دقيقة', '30 سؤال بمؤقت 30 دقيقة، بلا إجابات لحد التسليم. غلطك هو خطة المراجعة.'],
+  ['٦) قبل النوم — 15 دقيقة', 'راجع «احفظها» و«الغلطة الشائعة» بس في كل الأبواب، وقواعد الحل في أول تاب المسائل.'],
+  ['٧) الصبح — 45 دقيقة', 'اللي غلطت فيه في الاختبار + المعادلات. متفتحش حاجة جديدة.'],
+];
+function renderPlan(){
+  const per = {1:7,2:2,3:3,4:5,5:3,6:3,7:5,8:2};
+  const dist = Object.keys(per).map(k => {
+    const sec = S.sections[+k-1];
+    return '<span class="pill">'+(sec ? esc(sec.title.split(':')[0].slice(0,22)) : 'باب '+k)+' · '+per[k]+'</span>';
+  }).join('');
+  $('#s-plan').innerHTML =
+    '<div class="card"><h3>الامتحان شكله إيه؟</h3>' +
+      '<p class="p">'+esc(S.intro||'')+'</p>' +
+      '<p class="p mu">الامتحان الخميس 24 ديسمبر · 1:00 – 3:00 م · ساعتين. البنك كله '+S.mcq.length+' سؤال اختيار و'+S.essays.length+' سؤال مقالي.</p>' +
+      '<div style="margin-top:10px">'+dist+'</div>' +
+    '</div>' +
+    '<div class="card"><h3>خطة الليلة</h3><div class="plan">' +
+      STEPS.map((s,i) => '<div class="step'+(P.steps[i]?' done':'')+'"><div class="h"><b>'+esc(s[0])+'</b></div>' +
+        '<p>'+esc(s[1])+'</p><label><input type="checkbox" data-step="'+i+'"'+(P.steps[i]?' checked':'')+'> خلصتها</label></div>').join('') +
+    '</div></div>';
+  $('#s-plan').addEventListener('change', e => {
+    const i = e.target.dataset.step; if (i == null) return;
+    P.steps[i] = e.target.checked; save();
+    e.target.closest('.step').classList.toggle('done', e.target.checked);
+  });
+}
+
+/* ---------- theory ---------- */
+function chunkCard(c, key, title){
+  const done = P.read[key];
+  return '<div class="card" data-k="'+key+'">' +
+    '<h3>'+esc(title || c.title || 'جزء')+(done?'<span class="tag">خلصته</span>':'')+'</h3>' +
+    (c.why ? '<div class="why"><b>ليه مهم:</b> '+esc(c.why)+'</div>' : '') +
+    (c.core && c.core.length ? '<ul class="ul">'+c.core.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' :
+      (c.idea && c.idea.length ? '<p class="p">'+c.idea.map(esc).join(' ')+'</p>' : '')) +
+    figBlock(key) + noteBlock(key) +
+    (c.remember ? '<div class="rem">احفظها · '+esc(c.remember)+'</div>' : '') +
+    (c.mistake ? '<div class="mis">الغلطة الشائعة · '+esc(c.mistake)+'</div>' : '') +
+    '<label style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:11.5px;color:var(--mu);cursor:pointer">' +
+    '<input type="checkbox" data-read="'+key+'"'+(done?' checked':'')+' style="accent-color:#F7B955;width:15px;height:15px"> قريته</label>' +
+    '</div>';
+}
+function renderTheory(){
+  let h = '<div class="card"><h3>المادة في سطر</h3><p class="p">' + esc(S.intro||'') + '</p></div>';
+  let ti = 0;
+  S.sections.forEach((sec, si) => {
+    const n = si + 1;
+    h += '<div class="chap"><span class="n">'+n+'</span><h2>'+esc(sec.title)+'</h2><span class="sub">'+sec.chunks.length+' جزء</span></div>';
+    sec.chunks.forEach((c, i) => { h += chunkCard(c, 'c'+n+'-'+i, TITLES[ti++]); });
+  });
+  $('#s-theory').innerHTML = h;
+  $('#s-theory').addEventListener('change', onRead);
+}
+function onRead(e){
+  const k = e.target.dataset.read; if (!k) return;
+  P.read[k] = e.target.checked; save();
+  const card = e.target.closest('.card');
+  const t = card.querySelector('h3');
+  card.querySelectorAll('.tag').forEach(x=>x.remove());
+  if (e.target.checked) t.insertAdjacentHTML('beforeend', '<span class="tag">خلصته</span>');
+}
+
+/* ---------- terms ---------- */
+function renderTerms(){
+  const bySec = {};
+  (S.terms||[]).forEach(t => { const k = String(t.sec||'0'); (bySec[k]=bySec[k]||[]).push(t); });
+  let h = '<div class="card"><h3>المصطلحات</h3><p class="p mu">'+S.terms.length+' مصطلح. اللي جنبه ✓ يعني ثبّته.</p></div>';
+  Object.keys(bySec).sort((a,b)=>a-b).forEach(k => {
+    const sec = S.sections[+k-1];
+    h += '<div class="chap"><span class="n">'+k+'</span><h2>'+esc(sec?sec.title:'مصطلحات')+'</h2><span class="sub">'+bySec[k].length+'</span></div>';
+    bySec[k].forEach(t => {
+      const id = 't-' + t.id, done = P.read[id];
+      h += '<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">' +
+        '<div><b style="font-size:14px">'+esc(t.ar)+'</b>'+(t.en?'<span style="font-size:11.5px;color:#F5CE8A;font-weight:800;margin-right:8px">'+esc(t.en)+'</span>':'')+'</div>' +
+        '<label style="font-size:10.5px;color:var(--mu);cursor:pointer;white-space:nowrap"><input type="checkbox" data-read="'+id+'"'+(done?' checked':'')+' style="accent-color:#F7B955;width:14px;height:14px;vertical-align:-2px"> ✓</label></div>' +
+        '<p class="p" style="margin-top:6px">'+esc(t.line)+'</p></div>';
+    });
+  });
+  $('#s-terms').innerHTML = h;
+  $('#s-terms').addEventListener('change', e => {
+    const k = e.target.dataset.read; if (!k) return; P.read[k] = e.target.checked; save();
+  });
+}
+
+/* ---------- bank ---------- */
+function renderBank(){
+  const groups = S.sections.map((sec, i) => {
+    const n = i + 1;
+    return {n, sec, qs: S.mcq.filter(q => String(q.sec) === String(n))};
+  }).filter(g => g.qs.length);
+  const essays = (S.essays||[]), open = (S.open||[]);
+  let h = '<div class="card"><h3>بنك الأسئلة</h3><p class="p mu">'+S.mcq.length+' سؤال اختيار، و'+essays.length+' سؤال مقالي/صح وخطأ، و'+open.length+' سؤال مفتوح — الإجابة الصح معلّمة في كل سؤال. اضغط الباب يفتح.</p></div>';
+  groups.forEach(g => {
+    h += '<div class="card" style="padding:0"><button class="acc" data-acc="'+g.n+'" style="width:100%;background:transparent;border:0;color:inherit;font-family:inherit;text-align:right;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:800;font-size:14px">' +
+      '<span>'+esc(g.sec.title)+'</span><span style="font-size:11.5px;color:#F5CE8A">'+g.qs.length+' سؤال ↓</span></button>' +
+      '<div id="acc-'+g.n+'" style="display:none;padding:0 14px 14px"></div></div>';
+  });
+  [['e','الأسئلة المقالية والصح والخطأ',essays.length],['o','الأسئلة المفتوحة',open.length]].forEach(x => {
+    if (!x[2]) return;
+    h += '<div class="card" style="padding:0"><button class="acc" data-acc="'+x[0]+'" style="width:100%;background:transparent;border:0;color:inherit;font-family:inherit;text-align:right;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:800;font-size:14px">' +
+      '<span>'+x[1]+'</span><span style="font-size:11.5px;color:#F5CE8A">'+x[2]+' سؤال ↓</span></button><div id="acc-'+x[0]+'" style="display:none;padding:0 14px 14px"></div></div>';
+  });
+  $('#s-bank').innerHTML = h;
+  $('#s-bank').onclick = e => {
+    const b = e.target.closest('.acc'); if (!b) return;
+    const box = document.getElementById('acc-' + b.dataset.acc);
+    if (box.dataset.done) { box.style.display = box.style.display === 'none' ? 'block' : 'none'; return; }
+    const letters = ['أ','ب','ج','د','هـ'];
+    let html = '';
+    if (b.dataset.acc === 'e' || b.dataset.acc === 'o'){
+      const list = b.dataset.acc === 'e' ? essays : open;
+      list.forEach((q,i) => {
+        html += '<div style="border-top:1px solid var(--ln);padding:12px 0"><div style="font-size:13px;font-weight:700">'+(i+1)+'. '+esc(q.q)+'</div>' +
+          '<div class="expl" style="margin-top:6px">'+(q.answer||[]).map(esc).join(' ')+'</div>' +
+          (q.src?'<div style="font-size:10.5px;color:var(--dm);margin-top:4px">'+esc(q.src)+'</div>':'') + '</div>';
+      });
+    } else {
+      const g = groups.find(x => String(x.n) === b.dataset.acc);
+      g.qs.forEach((q,i) => {
+        const c = +q.correct;
+        html += '<div style="border-top:1px solid var(--ln);padding:12px 0"><div style="font-size:13px;font-weight:700">'+(i+1)+'. '+esc(q.q)+'</div>';
+        if (q.options && q.options.length){
+          if (q.options.length === 2 && q.options[0] === 'صح')
+            html += '<div class="opt ok" style="margin-top:7px"><b>✓</b><span>'+esc(q.options[c])+'</span></div>';
+          else
+            html += '<div class="opts" style="margin-top:7px">'+q.options.map((o,oi)=>
+              '<div class="opt'+(oi===c?' ok':'')+'"><b>'+letters[oi]+'</b><span>'+esc(o)+'</span></div>').join('')+'</div>';
+        }
+        if (q.why) html += '<div class="expl">'+esc(q.why)+'</div>';
+        html += '</div>';
+      });
+    }
+    box.innerHTML = html; box.dataset.done = '1'; box.style.display = 'block';
+  };
+}
+
+/* ---------- quiz ---------- */
+let Q = {list:[], i:0, ans:{}, done:false, timer:null, left:30*60};
+function pick(){
+  const want = {1:7,2:2,3:3,4:5,5:3,6:3,7:5,8:2};
+  let out = [];
+  Object.keys(want).forEach(sec => {
+    const pool = S.mcq.filter(q => String(q.sec) === sec && q.options && q.options.length >= 2);
+    out = out.concat(pool.slice().sort(() => Math.random() - .5).slice(0, want[sec]));
+  });
+  return out.sort(() => Math.random() - .5);
+}
+function renderQuiz(){
+  if (Q.done) return renderResult();
+  if (!Q.list.length) Q.list = pick();
+  const q = Q.list[Q.i]; if (!q) return;
+  const letters = ['أ','ب','ج','د','هـ'];
+  const m = Math.floor(Q.left/60), s = Q.left%60;
+  $('#s-quiz').innerHTML =
+    '<div class="card" style="display:flex;justify-content:space-between;align-items:center">' +
+      '<div><b style="font-size:13px">سؤال '+(Q.i+1)+' من '+Q.list.length+'</b>' +
+      '<div style="font-size:11.5px;color:var(--dm);font-weight:700">'+(Object.keys(Q.ans).length)+' اتجاوبوا</div></div>' +
+      '<div id="timer" style="font-size:20px;font-weight:900;color:'+(Q.left<300?'var(--bad)':'var(--c)')+'">'+m+':'+String(s).padStart(2,'0')+'</div></div>' +
+    '<div class="q"><div class="qh"><i>'+(Q.i+1)+'</i><div>'+esc(q.q)+'</div></div>' +
+      '<div class="opts">'+q.options.map((o,oi) =>
+        '<div class="opt'+(Q.ans[Q.i]===oi?' sel':'')+'" data-o="'+oi+'"><b>'+letters[oi]+'</b><span>'+esc(o)+'</span></div>').join('')+'</div>' +
+    '</div>' +
+    '<div class="bar"><button class="btn ghost" id="prev">السابق</button><button class="btn" id="next">'+(Q.i===Q.list.length-1?'سلّم':'التالي')+'</button></div>';
+  $('#s-quiz').onclick = e => {
+    const o = e.target.closest('.opt');
+    if (o) { Q.ans[Q.i] = +o.dataset.o; renderQuiz(); return; }
+    if (e.target.id === 'next') { Q.i < Q.list.length-1 ? (Q.i++, renderQuiz()) : finish(); }
+    if (e.target.id === 'prev') { Q.i = Math.max(0, Q.i-1); renderQuiz(); }
+  };
+  if (!Q.timer) Q.timer = setInterval(() => {
+    Q.left--;
+    if (Q.left <= 0) { finish(); return; }
+    const el = document.getElementById('timer');
+    if (el) el.textContent = Math.floor(Q.left/60)+':'+String(Q.left%60).padStart(2,'0');
+  }, 1000);
+}
+function finish(){ clearInterval(Q.timer); Q.timer = null; Q.done = true; renderResult(); }
+function renderResult(){
+  const n = Q.list.length; let right = 0, wrong = [];
+  Q.list.forEach((q,i) => { const c = +q.correct; if (Q.ans[i] === c) right++; else wrong.push([q, Q.ans[i]]); });
+  const pct = Math.round(right / n * 100);
+  const letters = ['أ','ب','ج','د','هـ'];
+  $('#s-quiz').innerHTML =
+    '<div class="res"><div style="font-size:12px;font-weight:800;color:#8FE9D0">نتيجتك</div>' +
+      '<b>'+right+' / '+n+'</b> <span style="font-size:13px;color:#B9A98D;font-weight:700">· '+pct+'%</span>' +
+      '<div class="p" style="color:#BFE9DA">'+(pct>=80?'جاهز. راجع الغلط بس ونام.':pct>=60?'قريب. الغلط اللي تحت هو اللي هيفرق.':'لسه محتاج لفة على النظري — ابدأ من «احفظها» في كل باب.')+'</div>' +
+    '</div>' +
+    (wrong.length ? '<div class="card"><h3>اللي غلطت فيه ('+wrong.length+')</h3>' +
+      wrong.map(([q,mine]) => '<div style="margin-top:12px;border-top:1px solid var(--ln);padding-top:10px">' +
+        '<div style="font-size:13px;font-weight:700">'+esc(q.q)+'</div>' +
+        '<div class="opt ok" style="margin-top:7px"><b>'+letters[+q.correct]+'</b><span>'+esc(q.options[+q.correct])+'</span></div>' +
+        (mine!=null?'<div class="opt no" style="margin-top:5px"><b>'+letters[mine]+'</b><span>'+esc(q.options[mine])+'</span></div>':'<div class="p mu" style="font-size:11.5px">مسبتش إجابة</div>') +
+        (q.why?'<div class="expl">'+esc(q.why)+'</div>':'') + '</div>').join('') + '</div>' :
+      '<div class="card"><h3>مفيش غلط 🎯</h3><p class="p">كده النظري والمسائل ثابتين. راجع «احفظها» ونام بدري.</p></div>') +
+    '<div class="bar"><button class="btn ghost" id="again">اختبار جديد</button></div>';
+  $('#s-quiz').onclick = e => {
+    if (e.target.id === 'again') { Q = {list:[], i:0, ans:{}, done:false, timer:null, left:30*60}; renderQuiz(); }
+  };
+}
+
+/* ---------- load ---------- */
+fetch('data.json').then(r => r.json()).then(all => {
+  S = all.find(x => x.id === 'costing');
+  renderPlan(); renderTheory(); renderTerms(); renderBank(); renderQuiz();
+}).catch(() => {
+  $('#s-plan').innerHTML = '<div class="card"><h3>الملف مش محمّل</h3><p class="p">افتح الصفحة من الموقع الأساسي عشان البيانات تحمل.</p></div>';
+});
+
+</script>
+
+<script>
+(function(){
+  var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var fmt;
+  try{ fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }catch(e){ fmt=null; }
+  function parts(dt){ if(!fmt) return null; var o={}; fmt.formatToParts(dt).forEach(function(p){ o[p.type]=p.value; }); return o; }
+  function arDate(dt){ var o=parts(dt); var d=new Date(Date.UTC(+o.year,+o.month-1,+o.day));
+    var h=+o.hour, ap=(h>=12?'م':'ص'), h12=h%12; if(h12===0) h12=12;
+    return {day:DAYS[d.getUTCDay()], date:parseInt(o.day,10)+' '+MONTHS[parseInt(o.month,10)-1]+' '+o.year,
+            time:h12+':'+o.minute+' '+ap}; }
+  function draw(){
+    var now=new Date(), a=arDate(now);
+    var c=document.getElementById('clockbar'); if(c) c.textContent=a.day+' '+a.date+' · '+a.time;
+    var e=document.getElementById('exambar'); if(!e) return;
+    e.textContent='امتحان التكاليف: الخميس 24 ديسمبر 2026 · 1:00 – 3:00 م';
+  }
+  draw(); setInterval(draw,1000);
+  document.addEventListener('visibilitychange',draw);
+})();
+</script>
+</body>
+</html>
