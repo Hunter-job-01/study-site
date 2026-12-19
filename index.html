@@ -16,6 +16,20 @@
 <div class="bg-glow" aria-hidden="true"></div>
 <main id="app" class="app"></main>
 <script src="app.js"></script>
+<script>
+/* مادة تطبيقات الإنترنت بقت صفحة فصل فصل: exam.html */
+(function(){
+  var TARGET='exam.html';
+  function isInternet(h){ return typeof h==='string' && h.indexOf('#/s/internet')===0; }
+  function jump(){ location.replace(TARGET); }
+  document.addEventListener('click', function(e){
+    var a=e.target.closest && e.target.closest('a[href]');
+    if(a && isInternet(a.getAttribute('href'))){ e.preventDefault(); e.stopPropagation(); jump(); }
+  }, true);
+  if(isInternet(location.hash)) jump();
+  window.addEventListener('hashchange', function(){ if(isInternet(location.hash)) jump(); });
+})();
+</script>
 
 <script>
 (function(){
