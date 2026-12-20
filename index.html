@@ -17,17 +17,23 @@
 <main id="app" class="app"></main>
 <script src="app.js"></script>
 <script>
-/* مادة تطبيقات الإنترنت بقت صفحة فصل فصل: exam.html */
+/* المواد بقت صفحات فصل فصل: exam.html و costing.html */
 (function(){
-  var TARGET='exam.html';
-  function isInternet(h){ return typeof h==='string' && h.indexOf('#/s/internet')===0; }
-  function jump(){ location.replace(TARGET); }
+  var MAP={'#/s/internet':'exam.html','#/s/costing':'costing.html'};
+  function target(h){
+    if(typeof h!=='string') return null;
+    for(var k in MAP){ if(h.indexOf(k)===0) return MAP[k]; }
+    return null;
+  }
+  function go(t){ if(t) location.replace(t); }
   document.addEventListener('click', function(e){
     var a=e.target.closest && e.target.closest('a[href]');
-    if(a && isInternet(a.getAttribute('href'))){ e.preventDefault(); e.stopPropagation(); jump(); }
+    if(!a) return;
+    var t=target(a.getAttribute('href'));
+    if(t){ e.preventDefault(); e.stopPropagation(); go(t); }
   }, true);
-  if(isInternet(location.hash)) jump();
-  window.addEventListener('hashchange', function(){ if(isInternet(location.hash)) jump(); });
+  go(target(location.hash));
+  window.addEventListener('hashchange', function(){ go(target(location.hash)); });
 })();
 </script>
 
