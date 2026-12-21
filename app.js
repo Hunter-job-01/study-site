@@ -197,7 +197,7 @@ function viewHome(){
     todayHtml+'<a class="next" href="#/s/'+nx.id+'">'+
       '<div class="ringwrap">'+ring(pctOf(nx),66,6,COLORS[nx.id])+'</div>'+
       '<div class="lbl">امتحانك الجاي</div>'+
-      '<div class="count">'+cdHtml(d)+'</div>'+
+      '<div class="count">'+(d>0?('<b>'+d+'</b><span>يوم</span>'):(d===0?'<span class="pre">امتحانك النهاردة</span>':'<span class="pre">امتحانك خلص</span>'))+'</div>'+
       '<h2>'+esc(nx.title)+'</h2>'+
       '<div class="meta">'+examLabel(nx.exam)+' · '+examTime(nx.exam)+'</div>'+
       '<div class="meta" style="margin-top:2px;opacity:.8">'+nx.mcq.length+' سؤال · '+nx.terms.length+' مصطلح · '+nx.sections.length+' محاور</div>'+
