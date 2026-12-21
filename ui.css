@@ -122,5 +122,8 @@
 }
 
 /* مسافة تحت تسد ارتفاع الشريط السفلي */
+/* مسافة فوق الصفحة عشان سطر العنوان ما يبقاش ملزوق في حد الشاشة */
+.wrap{padding-top:calc(24px + env(safe-area-inset-top)) !important}
+@media (min-width:720px){.wrap{padding-top:calc(30px + env(safe-area-inset-top)) !important}}
 .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom)) !important}
 @media (min-width:720px){.wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom)) !important}}
