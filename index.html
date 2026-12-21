@@ -3,144 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ذاكر · مواد الترم</title>
-<meta name="description" content="ذاكر: شرح بالعامية، مصطلحات، بنوك أسئلة، فيديوهات، ومصادر للمواد الخمسة، مع عدّاد للامتحان.">
+<title>ذاكر</title>
+<meta name="description" content="موقع مذاكرة للمواد الخمسة: شرح بالعامية، مصطلحات، وأسئلة بنمط الامتحان مع تصحيح فوري.">
 <meta name="theme-color" content="#07080C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css">
-<style>
-:root{--bg:#07080C;--sf:#11141C;--sf2:#181C26;--ln:rgba(255,255,255,.07);--ln2:rgba(255,255,255,.13);
---tx:#F4F6FB;--mu:#98A1B5;--dm:#6B7488;--c:#22D3EE;--cs:rgba(34,211,238,.12);--cl:rgba(34,211,238,.34);
---f:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif}
-*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--f);line-height:1.7;
-background-image:radial-gradient(70% 40% at 50% -10%,rgba(34,211,238,.14),transparent 70%),radial-gradient(40% 26% at 100% 0,rgba(124,92,255,.10),transparent 70%);
-background-repeat:no-repeat;background-attachment:fixed}
-a{color:inherit;text-decoration:none}
-h1,h2,h3{margin:0;line-height:1.35;font-weight:800}
-.ui-clock{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 12px}
-.ui-clock .d{font-size:12px;font-weight:800;color:var(--mu)}
-.ui-clock .l{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:#8FE9F7}
-.ui-clock .dot{width:7px;height:7px;border-radius:99px;background:var(--ok);box-shadow:0 0 0 3px rgba(47,217,139,.16)}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="ui-page">
-
-  <div class="ui-clock">
-    <div class="l"><span class="dot"></span><span id="now">—</span></div>
-    <div class="d">مواد الترم · 5 مواد</div>
-  </div>
-
-  <div class="ui-hero">
-    <div class="k" id="heroK">الامتحان الجاي</div>
-    <h1 id="heroT">—</h1>
-    <div class="m" id="heroM">—</div>
-    <div class="ui-cd" id="cd">
-      <div class="b"><b id="cdD">—</b><span>يوم</span></div>
-      <div class="b"><b id="cdH">—</b><span>ساعة</span></div>
-      <div class="b"><b id="cdM">—</b><span>دقيقة</span></div>
-    </div>
-  </div>
-
-  <div class="ui-sec-h"><h2>المواد</h2><span class="c" id="prog">0 / 5 خلصت</span></div>
-  <div class="ui-grid" id="grid"></div>
-
-  <p class="ui-note">كل مادة فيها: شرح بالعامية · مصطلحات · بنك أسئلة · فيديوهات · مصادر · امتحان تجريبي.<br>علامة «خلصت مراجعة» بتتحفظ على الجهاز ده.</p>
-</div>
-
+<div aria-live="off" style="position:sticky;top:0;z-index:60;display:flex;justify-content:center;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;font-family:Cairo,system-ui,sans-serif;font-size:12px;font-weight:700;color:#9FB2C6;background:rgba(7,8,12,.82);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06);letter-spacing:.2px;flex-direction:column;gap:1px;line-height:1.5"><span id="clockbar">—</span><span id="exambar" style="font-size:11px;font-weight:800;color:#7FD8E8">—</span></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<main id="app" class="app"></main>
+<script src="app.js"></script>
 <script>
-'use strict';
-var SUBS=[
-  {id:'internet', nm:'تطبيقات الإنترنت والمنصات الإلكترونية', pg:'exam.html',     ex:'2026-12-20T13:00:00+02:00', exTxt:'الأحد 20 ديسمبر · 1 م'},
-  {id:'costing',  nm:'محاسبة التكاليف',                        pg:'costing.html',  ex:'2026-12-24T13:00:00+02:00', exTxt:'الخميس 24 ديسمبر · 1 م'},
-  {id:'creative', nm:'التفكير الإبتكاري',                      pg:'creative.html', ex:'2026-12-29T13:00:00+02:00', exTxt:'الثلاثاء 29 ديسمبر · 1 م'},
-  {id:'marketing',nm:'مبادئ التسويق',                          pg:'marketing.html',ex:'2027-01-03T13:00:00+02:00', exTxt:'الأحد 3 يناير · 1 م'},
-  {id:'english',  nm:'لغة الأعمال بالإنجليزية',                pg:'english.html',  ex:'2027-01-10T13:00:00+02:00', exTxt:'الأحد 10 يناير · 1 م'}
-];
-var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-
-function store(k,v){
-  try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; }
-}
-function done(id){ return store('mk.done.'+id)==='1'; }
-
-function build(){
-  var g=document.getElementById('grid'), html='';
-  SUBS.forEach(function(s){
-    html+='<div class="ui-sub" data-id="'+s.id+'">'
-      + '<a href="'+s.pg+'"><div class="row"><div><div class="nm">'+s.nm+'</div>'
-      + '<div class="ex">'+s.exTxt+'</div></div><div class="dy" id="dy-'+s.id+'">—</div></div>'
-      + '<div class="bar"><i id="bar-'+s.id+'"></i></div>'
-      + '<div class="foot"><span class="st" id="st-'+s.id+'">لسه مفتوحتش</span>'
-      + '<span class="st">افتح المادة ›</span></div></a>'
-      + '<div class="foot"><button class="ui-chk" data-chk="'+s.id+'">خلصت مراجعة</button>'
-      + '<a class="st" href="'+s.pg+'" style="font-size:11px">المادة كاملة ›</a></div>'
-      + '</div>';
-  });
-  g.innerHTML=html;
-  g.addEventListener('click', function(e){
-    var b=e.target.closest('[data-chk]'); if(!b) return;
-    e.preventDefault(); e.stopPropagation();
-    var id=b.getAttribute('data-chk'), on=!done(id);
-    store('mk.done.'+id, on?'1':'0'); paint();
-  }, true);
-}
-
-function paint(){
-  var now=Date.now(), doneCount=0;
-  SUBS.forEach(function(s){
-    var t=new Date(s.ex).getTime(), left=t-now;
-    var d=Math.floor(left/86400000);
-    var dy=document.getElementById('dy-'+s.id);
-    if(dy){
-      if(left<0){ dy.textContent='خلص'; dy.className='dy past'; }
-      else { dy.textContent=d+' يوم'; dy.className='dy'+(d<=3?' soon':''); }
-    }
-    var on=done(s.id); if(on) doneCount++;
-    var bar=document.getElementById('bar-'+s.id);
-    if(bar) bar.style.width=(on?100:(left<0?100:Math.max(4,Math.min(96,100-((d/30)*100)))))+'%';
-    var st=document.getElementById('st-'+s.id);
-    if(st) st.textContent = on?'خلصت مراجعة':'مفتوحة للمذاكرة';
-    var chk=document.querySelector('[data-chk="'+s.id+'"]');
-    if(chk) chk.className='ui-chk'+(on?' on':'');
-  });
-  document.getElementById('prog').textContent=doneCount+' / 5 خلصت';
-
-  // أقرب امتحان
-  var next=null;
-  SUBS.forEach(function(s){ var t=new Date(s.ex).getTime(); if(t+7200000>now && (!next||t<next.t)) next={t:t,s:s}; });
-  var K=document.getElementById('heroK'), T=document.getElementById('heroT'), M=document.getElementById('heroM');
-  if(!next){ K.textContent='خلص الترم'; T.textContent='مفيش امتحانات باقية'; M.textContent='ربنا معاك'; }
-  else{
-    var left=next.t-now, dd=Math.floor(left/86400000), hh=Math.floor(left%86400000/3600000), mm=Math.floor(left%3600000/60000);
-    K.textContent='الامتحان الجاي · فاضل '+dd+' يوم';
-    T.textContent=next.s.nm;
-    M.textContent=next.s.exTxt;
-    document.getElementById('cdD').textContent=dd;
-    document.getElementById('cdH').textContent=('0'+hh).slice(-2);
-    document.getElementById('cdM').textContent=('0'+mm).slice(-2);
-  }
-
-  var dt=new Date();
-  var ar=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-  var p={}; ar.formatToParts(dt).forEach(function(x){p[x.type]=x.value;});
-  var wd=new Date(Date.UTC(+p.year,+p.month-1,+p.day)).getUTCDay();
-  document.getElementById('now').textContent=DAYS[wd]+' '+parseInt(p.day,10)+' '+MONTHS[parseInt(p.month,10)-1]+' · '+p.hour+':'+p.minute;
-}
-
-// روابط قديمة بالهاش لسه شغالة
+/* المواد بقت صفحات فصل فصل: exam.html و costing.html */
 (function(){
   var MAP={'#/s/internet':'exam.html','#/s/costing':'costing.html','#/s/creative':'creative.html','#/s/marketing':'marketing.html','#/s/english':'english.html'};
-  var h=location.hash; for(var k in MAP){ if(h&&h.indexOf(k)===0){ location.replace(MAP[k]); return; } }
+  function target(h){
+    if(typeof h!=='string') return null;
+    for(var k in MAP){ if(h.indexOf(k)===0) return MAP[k]; }
+    return null;
+  }
+  function go(t){ if(t) location.replace(t); }
+  document.addEventListener('click', function(e){
+    var a=e.target.closest && e.target.closest('a[href]');
+    if(!a) return;
+    var t=target(a.getAttribute('href'));
+    if(t){ e.preventDefault(); e.stopPropagation(); go(t); }
+  }, true);
+  go(target(location.hash));
+  window.addEventListener('hashchange', function(){ go(target(location.hash)); });
 })();
+</script>
 
-build(); paint(); setInterval(paint,30000);
-document.addEventListener('visibilitychange',paint);
+<script>
+(function(){
+  var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var EXAMS=[['2026-12-20','تطبيقات الإنترنت والمنصات الإلكترونية'],['2026-12-24','محاسبة التكاليف'],
+             ['2026-12-29','التفكير الإبتكاري'],['2027-01-03','مبادئ التسويق'],['2027-01-10','لغة الأعمال بالإنجليزية']];
+  var fmt;
+  try{ fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }catch(e){ fmt=null; }
+  function parts(dt){ if(!fmt) return null; var o={}; fmt.formatToParts(dt).forEach(function(p){ o[p.type]=p.value; }); return o; }
+  function arDate(dt){ var o=parts(dt); var d=new Date(Date.UTC(+o.year,+o.month-1,+o.day));
+    var h=+o.hour, ap=(h>=12?'م':'ص'), h12=h%12; if(h12===0) h12=12;
+    return {day:DAYS[d.getUTCDay()], date:parseInt(o.day,10)+' '+MONTHS[parseInt(o.month,10)-1]+' '+o.year,
+            time:h12+':'+o.minute+' '+ap, wd:d.getUTCDay(), d:+o.day, mo:+o.month, y:+o.year}; }
+  function draw(){
+    var now=new Date(), a=arDate(now);
+    var c=document.getElementById('clockbar'); if(c) c.textContent=a.day+' '+a.date+' · '+a.time;
+    var e=document.getElementById('exambar'); if(!e) return;
+    var next=null;
+    for(var i=0;i<EXAMS.length;i++){
+      var t=new Date(EXAMS[i][0]+'T13:00:00+02:00');
+      if(t.getTime()+7200000>now.getTime()){ next={t:t,name:EXAMS[i][1]}; break; }
+    }
+    if(!next){ e.textContent=''; return; }
+    var b=arDate(next.t);
+    e.textContent='الامتحان: '+b.day+' '+b.date+' · '+b.time;
+  }
+  draw(); setInterval(draw,1000);
+  document.addEventListener('visibilitychange',draw);
+})();
 </script>
 </body>
 </html>

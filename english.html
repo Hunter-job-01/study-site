@@ -525,5 +525,18 @@ renderStart();
 (function(){ var m=(location.hash||'').match(/^#c(\d+)$/); if(m){ openChap(Math.min(Math.max(+m[1],1),N));
   if(/[?&]sol=1/.test(location.search)){ var b=document.getElementById('solBtn'); if(b) b.click(); } } })();
 </script>
+
+<div class="ui-nav" id="uinav" aria-label="تنقل بين المواد">
+  <a class="home" href="index.html" title="الرئيسية">⌂</a>
+  <a data-p="exam.html" href="exam.html">إنترنت</a>
+  <a data-p="costing.html" href="costing.html">تكاليف</a>
+  <a data-p="creative.html" href="creative.html">ابتكاري</a>
+  <a data-p="marketing.html" href="marketing.html">تسويق</a>
+  <a data-p="english.html" href="english.html">إنجليزي</a>
+</div>
+<script>
+(function(){var p=(location.pathname.split('/').pop()||'index.html');
+document.querySelectorAll('#uinav a[data-p]').forEach(function(a){if(a.getAttribute('data-p')===p)a.classList.add('on');});})();
+</script>
 </body>
 </html>
