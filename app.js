@@ -166,7 +166,8 @@ function viewToday(){
 
 function viewHome(){
   const list = ordered();
-  const nx = list[0];
+  const up = list.filter(function(s){ return daysLeft(s.exam) >= 0; });
+  const nx = up[0] || list[list.length-1];
   const d = daysLeft(nx.exam);
   const last = meta().last;
   const ls = last ? byId(last.id) : null;

@@ -161,7 +161,7 @@ details.acc[open]>summary:after{content:'−'}
 .top .back{position:absolute;inset-inline-start:0;width:auto;height:32px;padding:0 12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--mu);border-radius:11px;background:var(--sf2);border:1px solid var(--ln)}
 .top .tt{max-width:calc(100% - 150px);margin:0 auto;text-align:center}
 </style>
-<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="ui.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -532,7 +532,7 @@ function renderNlm(){
   var d=S.nlm||{}; var h='';
   h+='<div class="card"><h3>من نوت بوك إل إم</h3>'+
      '<p class="p">اللي جاي ده مش من عندي: ده مخرجات نوت بوك إل إم نفسه على دفتر «محاسبه التكاليف — المستوى الثاني 2026»، اللي مبني على محاضرات الدكتور الثمانية وبنك الأسئلة. المنهج زي ما هو بنفس الفصول والترتيب.</p>'+
-     '<div style="margin-top:10px"><a class="btn ghost" style="display:inline-block;font-size:12px;padding:9px 13px" href="'+esc(d.notebook||'')+'" target="_blank" rel="noopener">افتح الدفتر نفسه في نوت بوك إل إم</a></div></div>';
+     '<div style="margin-top:10px"><a class="btn ghost" style="display:inline-block;font-size:12px;padding:9px 13px" href="'+esc(d.notebook||'')+'" target="_blank" rel="noopener">افتح الدفتر نفسه في نوت بوك إل إم</a></div>'+'<div style="margin-top:8px"><a class="btn ghost" style="display:inline-block;font-size:12px;padding:9px 13px" href="nlm-report-costing.pdf" target="_blank" rel="noopener">التقرير الكامل — PDF من نوت بوك إل إم (638 كيلو)</a></div></div>';
 
   var mm=d.mindmap||[];
   if(mm.length){

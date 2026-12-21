@@ -42,7 +42,7 @@
 
 /* شاشات أوسع: نفس الهوية بس أريح */
 @media (min-width:720px){
-  .wrap{max-width:760px; padding:22px 24px calc(60px + env(safe-area-inset-bottom))}
+  .wrap{max-width:760px; padding:22px 24px calc(104px + env(safe-area-inset-bottom))}
   .tabs button{font-size:13.5px; padding:10px 10px}
 }
 
@@ -117,3 +117,7 @@
   .ui-nav{max-width:760px; margin:0 auto; border-radius:18px 18px 0 0; border:1px solid var(--ui-ln); border-bottom:0}
   .ui-nav a{font-size:12px}
 }
+
+/* مسافة تحت تسد ارتفاع الشريط السفلي */
+.wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom)) !important}
+@media (min-width:720px){.wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom)) !important}}
