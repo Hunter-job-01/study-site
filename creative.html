@@ -465,7 +465,7 @@ function renderSources(){
      (d.folder?'<div style="margin-top:10px"><a class="btn ghost" style="display:inline-block;font-size:12px;padding:9px 13px" href="'+esc(d.folder.url)+'" target="_blank" rel="noopener">افتح فولدر المادة كله</a></div>':'')+'</div>';
   var L=d.lectures||[];
   if(L.length){
-    h+='<div class="card"><h3>محاضرات الدكتور</h3>';
+    h+='<div class="card"><h3>ملفات المادة</h3>';
     L.forEach(function(x){
       h+='<div style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)">'+
          '<div style="font-size:13px;font-weight:800;color:#E6EAF2">'+esc(x.name)+'</div>'+
