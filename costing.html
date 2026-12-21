@@ -155,14 +155,18 @@ details.acc[open]>summary:after{content:'−'}
 .mcq .op.ok{color:#B9F5D6;font-weight:800}
 .mcq .ansline{font-size:12px;color:#B9F5D6;margin-top:4px;font-weight:700}
 .tagline{font-size:11.5px;color:var(--dm);font-weight:700}
+
+/* header fix: labeled back button, title centered */
+.top{position:relative;justify-content:center}
+.top .back{position:absolute;inset-inline-start:0;width:auto;height:32px;padding:0 12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--mu);border-radius:11px;background:var(--sf2);border:1px solid var(--ln)}
+.top .tt{max-width:calc(100% - 150px);margin:0 auto;text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="back" href="index.html" title="رجوع">‹</a>
+    <a class="back" href="index.html">رجوع</a>
     <div class="tt">ليلة الامتحان · محاسبة التكاليف</div>
-    <div style="width:38px"></div>
   </div>
   <div class="card" style="text-align:center;padding:12px">
     <div id="clockbar" style="font-size:12.5px;font-weight:800;color:#8FE9F7">—</div>

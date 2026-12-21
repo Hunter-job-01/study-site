@@ -128,14 +128,18 @@ background:var(--c);color:#04181C}
 .progtxt{font-size:12.5px;color:var(--dm);font-weight:700;margin-top:7px}
 #s-start .btn{font-size:17px;padding:19px;border-radius:16px}
 #s-start .p{font-size:15px;line-height:2}
+
+/* header fix: labeled back button, title centered */
+.top{position:relative;justify-content:center}
+.top .back{position:absolute;inset-inline-start:0;width:auto;height:32px;padding:0 12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--mu);border-radius:11px;background:var(--sf2);border:1px solid var(--ln)}
+.top .tt{max-width:calc(100% - 150px);margin:0 auto;text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="back" href="./" aria-label="الموقع">→</a>
+    <a class="back" href="./">رجوع</a>
     <div style="text-align:center"><div class="tt">ليلة الامتحان · تطبيقات الإنترنت</div><div id="clockbar" style="font-size:11.5px;font-weight:800;color:#8FE9F7;margin-top:1px">—</div><div id="exambar" style="font-size:10.5px;font-weight:700;color:#9FB6BF;margin-top:1px">—</div></div>
-    <div style="width:38px"></div>
   </div>
 
   <div class="hero">
