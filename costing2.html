@@ -216,6 +216,9 @@ nav.bottom button.on{color:var(--c)}
 .rule-dot{background:var(--cs);color:var(--c)}
 @media (max-width:600px){ nav.tabs{display:none} }
 @media (min-width:601px){ nav.bottom{display:none} }
+
+.muse-band,.ui-hero{background:linear-gradient(158deg,#2a1113 0%,#17181c 54%,#0d0e11 100%)!important;border-color:rgba(229,72,77,.28)!important}
+#uinav{display:none!important}
 </style>
 <link rel="stylesheet" href="ui.css?v=7">
 </head>
@@ -778,6 +781,6 @@ document.querySelectorAll('#uinav a[data-p]').forEach(function(a){if(a.getAttrib
   try{ if(localStorage.getItem('costing2-theme')==='light'){ document.body.classList.add('light'); if(th) th.textContent='☀'; } }catch(e){}
 })();
 </script>
-<script src="ui.js?v=2" defer></script>
+
 </body>
 </html>
