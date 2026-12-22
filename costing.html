@@ -273,10 +273,6 @@ nav.bottom button.on{color:var(--c)}
   </nav>
 </header>
 <div class="wrap">
-  <div class="top">
-    <a class="back" href="index.html">رجوع</a>
-    <div class="tt">ليلة الامتحان · محاسبة التكاليف</div>
-  </div>
   <div class="card" style="text-align:center;padding:12px">
     <div id="clockbar" style="font-size:12.5px;font-weight:800;color:#ff9a9e">—</div>
     <div id="exambar" style="font-size:11px;font-weight:700;color:#a8a29b;margin-top:2px">—</div>
@@ -298,7 +294,7 @@ var S = {"id":"costing","title":"محاسبة التكاليف","exam":"2026-12-
 var CH = S.chapters;
 var N = CH.length;
 var RATES_TITLE = ["المعدلات", "القوانين اللي هتحتاجها"];
-var KEY = 'exam.eve.costing.v1';
+var KEY = 'costing-v2-progress';
 var P = JSON.parse(localStorage.getItem(KEY) || '{}');
 P.done = P.done || {};
 var save = function(){ localStorage.setItem(KEY, JSON.stringify(P)); };
