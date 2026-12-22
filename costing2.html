@@ -247,6 +247,8 @@ nav.bottom button.on{color:var(--c)}
 .muse-btn{background-image:none!important;background-color:var(--c)!important;color:#fff!important}
 #muse-band,.muse-band{background-image:linear-gradient(160deg,#2a1114 0%,#17181e 56%,#0d0e11 100%)!important}
 .card[style*="0B2C33"],.card[style*="2a1114"]{background-image:linear-gradient(160deg,#22121a 0%,#17181e 56%,#0d0e11 100%)!important;border-color:rgba(229,72,77,.22)!important}
+
+.wrap .muse-band .muse-btn,#muse-band .muse-btn,.muse-today .muse-btn{background:#e5484d!important;background-image:none!important;color:#fff!important}
 </style>
 <link rel="stylesheet" href="ui.css?v=7">
 </head>
@@ -828,6 +830,19 @@ document.querySelectorAll('#uinav a[data-p]').forEach(function(a){if(a.getAttrib
   }
   if(document.readyState!=='loading') setTimeout(upd,300); else document.addEventListener('DOMContentLoaded',function(){setTimeout(upd,300)});
   window.addEventListener('load',function(){setTimeout(upd,500)});
+})();
+</script>
+
+<script>
+(function(){
+  function fix(){
+    [].forEach.call(document.querySelectorAll('.wrap .card, .sec .card'), function(c){
+      if(c.closest('.muse-band')) return;
+      if(c.style && c.style.backgroundImage){ c.style.backgroundImage='none'; }
+    });
+  }
+  if(document.readyState!=='loading') setTimeout(fix,400); else document.addEventListener('DOMContentLoaded',function(){setTimeout(fix,400)});
+  window.addEventListener('load',function(){setTimeout(fix,600)});
 })();
 </script>
 </body>
