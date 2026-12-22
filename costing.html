@@ -654,6 +654,7 @@ function renderSources(){
 }
 /* ---------- videos ---------- */
 
+function fmtV(n){ return n>=1000? (Math.round(n/1000))+' ألف مشاهدة' : n+' مشاهدة'; }
 function playVid(btn){
   var box=btn.parentNode, id=box.getAttribute('data-vid');
   box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&modestbranding=1" title="فيديو" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
