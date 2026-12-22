@@ -567,7 +567,7 @@ function QHTML(q,qid){
     return '<div class="op opt" data-q="'+qid+'" data-o="'+oi+'" onclick="selOpt(this)">'+AR[oi]+') '+esc(t)+'</div>';
   }).join('');
   return '<div class="mcq" id="q-'+qid+'"><div class="qt">'+esc(q.q)+'</div>'+opts+
-    '<div style="margin-top:8px"><button class="btn ghost" style="font-size:11.5px;padding:7px 12px" onclick="gradeQ(\\''+qid+'\\')">صحّح لي</button></div>'+
+    '<div style="margin-top:8px"><button class="btn ghost" style="font-size:11.5px;padding:7px 12px" onclick="gradeQ(\''+qid+'\')">صحّح لي</button></div>'+
     '<div class="qres" style="display:none"></div></div>';
 }
 function selOpt(el){
@@ -587,7 +587,7 @@ function gradeQ(qid){
   var head = ok? '<b style="color:#B9F5D6">إجابة صح ✓</b>' : '<b style="color:#FF8FA3">إجابة غلط ✗</b>';
   var right = '<div style="color:#B9F5D6;margin-top:4px">الإجابة الصح: '+(AR[a.c]||'')+') '+esc(a.right||'')+'</div>';
   var why = a.why? '<div style="color:#C9D2E0;margin-top:4px">ليه: '+esc(a.why)+'</div>' : '';
-  var link = a.sec? '<div style="margin-top:6px"><a href="#" onclick="var b=document.querySelector(\\'[data-t=chap]\\');if(b)b.click();if(window.openChap)openChap('+a.sec+');return false" style="color:#8FE9F7;font-weight:800">افتح شرح فصل '+a.sec+'</a></div>' : '';
+  var link = a.sec? '<div style="margin-top:6px"><a href="#" onclick="var b=document.querySelector(\'[data-t=chap]\');if(b)b.click();if(window.openChap)openChap('+a.sec+');return false" style="color:#8FE9F7;font-weight:800">افتح شرح فصل '+a.sec+'</a></div>' : '';
   res.style.display='block'; res.innerHTML=head+right+why+link;
   [].forEach.call(box.querySelectorAll('.opt'),function(o){ o.classList.remove('ok','bad'); });
   [].forEach.call(box.querySelectorAll('.opt'),function(o){
