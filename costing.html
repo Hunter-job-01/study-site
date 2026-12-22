@@ -708,6 +708,10 @@ renderStart();
 <script>
 (function(){var p=(location.pathname.split('/').pop()||'index.html');
 document.querySelectorAll('#uinav a[data-p]').forEach(function(a){if(a.getAttribute('data-p')===p)a.classList.add('on');});})();
+(function(){
+  var c=document.getElementById('s-chap');
+  if(c && c.classList.contains('on') && !c.dataset.on){ if(window.renderChap) renderChap(window.nextUnfinished? nextUnfinished() : 1); }
+})();
 </script>
 <script src="ui.js?v=2" defer></script>
 </body>
