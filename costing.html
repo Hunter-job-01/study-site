@@ -278,6 +278,7 @@ $('#tabs').addEventListener('click', function(e){
   document.querySelectorAll('.sec').forEach(function(x){ x.classList.remove('on'); });
   $('#s-'+b.dataset.t).classList.add('on');
   window.scrollTo({top:0,behavior:'smooth'});
+  if(b.dataset.t==='chap' && !$('#s-chap').dataset.on){ renderChap(nextUnfinished()||1); window.scrollTo({top:0,behavior:'smooth'}); }
   if(b.dataset.t==='terms' && !$('#s-terms').dataset.on) renderTerms();
   if(b.dataset.t==='bank' && !$('#s-bank').dataset.on) renderBank();
   if(b.dataset.t==='quiz' && !$('#s-quiz').dataset.on) renderQuiz();
@@ -426,6 +427,7 @@ function renderChap(n){
   body+=ratesCard(c)+stepsCard(c)+solvedCard(c)+essaysCard(c)+mcqBlock(chapQs(n),'ch'+n);
   body+='<div class="bar" style="margin-top:16px"><button class="btn" id="doneBtn" style="font-size:14.5px;padding:16px">'+(n===N?'خلصت الفصل — الأسئلة والمقالي':'خلصت الفصل — اللي بعده')+'</button></div>';
   $('#s-chap').innerHTML=body;
+  $('#s-chap').dataset.on='1';
   var sb=document.getElementById('solBtn');
   if(sb) sb.onclick=function(){ var b=document.getElementById('solBox'); var on=b.style.display!=='none';
     b.style.display=on?'none':'block'; sb.textContent=on?'اعرض الحل بالخطوات':'اقفل الحل'; };
