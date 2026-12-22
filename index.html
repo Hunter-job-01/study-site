@@ -10,10 +10,32 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css?v=7">
 </head>
 <body>
 <div aria-live="off" style="position:sticky;top:0;z-index:60;display:flex;justify-content:center;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;font-family:Cairo,system-ui,sans-serif;font-size:12px;font-weight:700;color:#9FB2C6;background:rgba(7,8,12,.82);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06);letter-spacing:.2px;flex-direction:column;gap:1px;line-height:1.5"><span id="clockbar">—</span><span id="exambar" style="font-size:11px;font-weight:800;color:#7FD8E8">—</span></div>
 <div class="bg-glow" aria-hidden="true"></div>
+<div class="muse-home">
+  <div class="muse-band">
+    <div class="muse-eyebrow">مذاكرة · ليلة الامتحان</div>
+    <h1 class="muse-h1">مذاكرة</h1>
+    <div class="muse-sub">خمس مواد، خطة يوم بيوم، وأسئلة بتصحيح فوري بعد كل إجابة.</div>
+    <div class="muse-stats">
+      <div class="muse-stat"><b id="hm-subj">5</b><span>مواد</span></div>
+      <div class="muse-stat"><b id="hm-next">التكاليف</b><span>أقرب امتحان</span></div>
+      <div class="muse-stat"><b id="hm-days">3</b><span>يوم متبقي</span></div>
+    </div>
+    <div class="muse-today">
+      <div class="muse-today-h" id="hm-when">الخميس 24 ديسمبر · 1:00 م</div>
+      <div class="muse-today-b">افتح مادة الامتحان الجاي وابدأ من تاب الخطة.</div>
+      <button class="muse-btn" type="button" id="hm-go">ابدأ مذاكرة النهاردة</button>
+    </div>
+  </div>
+</div>
+<style>
+.muse-home{max-width:560px;margin:0 auto;padding:14px 16px 0}
+@media(min-width:720px){.muse-home{max-width:760px;padding:22px 24px 0}}
+</style>
 <main id="app" class="app"></main>
 <script src="app.js"></script>
 <script>
@@ -65,6 +87,24 @@
   }
   draw(); setInterval(draw,1000);
   document.addEventListener('visibilitychange',draw);
+})();
+</script>
+<script>
+(function(){
+  try{
+    var D = (typeof DATA!=='undefined' && DATA.length) ? DATA : null;
+    if(!D) return;
+    var now = Date.now(), up = D.filter(function(s){ return new Date(s.exam).getTime() >= now; });
+    up.sort(function(a,b){ return new Date(a.exam)-new Date(b.exam); });
+    var nx = up[0] || D[D.length-1];
+    var days = Math.max(0, Math.ceil((new Date(nx.exam).getTime()-now)/86400000));
+    var map = {internet:'exam.html',costing:'costing.html',creative:'creative.html',marketing:'marketing.html',english:'english.html'};
+    document.getElementById('hm-subj').textContent = D.length;
+    document.getElementById('hm-next').textContent = nx.title.split(' ')[0];
+    document.getElementById('hm-days').textContent = days;
+    try{ document.getElementById('hm-when').textContent = nx.title + ' — ' + new Date(nx.exam).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Cairo'}); }catch(e){}
+    document.getElementById('hm-go').onclick=function(){ location.href = map[nx.id] || 'costing.html'; };
+  }catch(e){}
 })();
 </script>
 </body>
