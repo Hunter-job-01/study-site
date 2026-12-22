@@ -840,6 +840,11 @@ document.querySelectorAll('#uinav a[data-p]').forEach(function(a){if(a.getAttrib
       if(c.closest('.muse-band')) return;
       if(c.style && c.style.backgroundImage){ c.style.backgroundImage='none'; }
     });
+    [].forEach.call(document.querySelectorAll('.muse-btn'), function(b){
+      b.style.setProperty('background','#e5484d','important');
+      b.style.setProperty('background-image','none','important');
+      b.style.setProperty('color','#fff','important');
+    });
   }
   if(document.readyState!=='loading') setTimeout(fix,400); else document.addEventListener('DOMContentLoaded',function(){setTimeout(fix,400)});
   window.addEventListener('load',function(){setTimeout(fix,600)});
