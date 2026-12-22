@@ -43,7 +43,9 @@
         '<div class="muse-today-b">' + (S.examNote || 'افتح تاب الخطة وشوف مذاكرة النهاردة بالساعات.') + '</div>' +
         '<button class="muse-btn" type="button">ابدأ مذاكرة النهاردة</button>' +
       '</div>';
-    tabs.parentNode.insertBefore(band, tabs);
+    var topbar = wrap.querySelector('.top');
+    if (topbar && topbar.parentNode === wrap) wrap.insertBefore(band, topbar.nextSibling);
+    else tabs.parentNode.insertBefore(band, tabs);
 
     var btn = band.querySelector('.muse-btn');
     btn.addEventListener('click', function () {
