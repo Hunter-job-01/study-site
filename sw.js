@@ -1,5 +1,5 @@
 /* خدمة تحديث الموقع: تمسح أي كاش قديم، وبتجيب صفحات الـHTML من الشبكة دايمًا */
-var BUILD = '202612231925';
+var BUILD = '202612232100';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
