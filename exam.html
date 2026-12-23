@@ -2,6 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ليلة الامتحان · تطبيقات الإنترنت</title>
 <meta name="theme-color" content="#07080C">
@@ -134,7 +138,7 @@ background:var(--c);color:#04181C}
 .top .back{position:absolute;inset-inline-start:0;width:auto;height:32px;padding:0 12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--mu);border-radius:11px;background:var(--sf2);border:1px solid var(--ln)}
 .top .tt{max-width:calc(100% - 150px);margin:0 auto;text-align:center}
 </style>
-<link rel="stylesheet" href="ui.css?v=7">
+<link rel="stylesheet" href="ui.css?v=202612231915">
 </head>
 <body>
 <div class="wrap">
@@ -228,7 +232,7 @@ background:var(--c);color:#04181C}
 <div class="st"><b>ب) شرح كل طريقة بمثال</b>
 <p><b>Inline:</b> الخاصية جوه الوسم نفسه: &lt;p style="color:red;"&gt;نص&lt;/p&gt; — أقوى أولوية بس مش منظم.</p>
 <p><b>Internal:</b> وسم &lt;style&gt; جوه &lt;head&gt;: &lt;style&gt; p{color:red;} &lt;/style&gt; — للصفحة الواحدة.</p>
-<p><b>External:</b> ملف CSS لوحده وبيتربط في الـ head: &lt;link rel="stylesheet" href="style.css"&gt; — للتحكم في كل صفحات الموقع.</p></div>
+<p><b>External:</b> ملف CSS لوحده وبيتربط في الـ head: &lt;link rel="stylesheet" href="style.css?v=202612231915"&gt; — للتحكم في كل صفحات الموقع.</p></div>
 </div></details>
 <details class="prob"><summary><b>السؤال الرابع — نص مقابل رقم في JavaScript</b><i>مقالي</i></summary><div class="pb">
 <div class="st"><b>الفرق</b>
@@ -294,7 +298,7 @@ $('#tabs').addEventListener('click', e => {
 });
 
 /* ---------- data ---------- */
-fetch('data.json').then(r => r.json()).then(all => {
+fetch('data.json?v=202612231915').then(r => r.json()).then(all => {
   S = all.find(x => x.id === 'internet');
   renderTerms(); renderBank(); renderQuiz();
   if(window.renderStart) renderStart();
@@ -912,5 +916,8 @@ function renderExercises(){
 (function(){var p=(location.pathname.split('/').pop()||'index.html');
 document.querySelectorAll('#uinav a[data-p]').forEach(function(a){if(a.getAttribute('data-p')===p)a.classList.add('on');});})();
 </script>
+<div id="buildtag" style="margin:16px auto 20px;text-align:center;font-size:10px;line-height:1.7;color:#8b8680;opacity:.7;font-family:inherit">النسخة 202612231915 · 23 ديسمبر 2026 · 7:15 م</div>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>
 </html>
+
