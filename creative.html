@@ -268,7 +268,7 @@ var QDATA = [{"q": "حسب Webster، التفكير هو النشاط العقل
   function renderGates(){
     var box=document.getElementById('kgates'); if(!box) return;
     box.innerHTML=GATES.map(function(g){
-      var b=best[g.id];
+      var b=best[g.id]; if(b && b.n!==g.data.length) b=null;
       return '<button class="kgate" type="button" data-g="'+g.id+'"><span><b>'+g.name+'</b><br><span>'+g.desc+'</span></span>'+
         '<span class="kbest">'+(b?('أفضل نتيجة: '+b.ok+'/'+b.n):'لسه متعمله')+'</span></button>';
     }).join('');
@@ -283,7 +283,7 @@ var QDATA = [{"q": "حسب Webster، التفكير هو النشاط العقل
   }
   function finish(){
     var box=document.getElementById('kbox'), n=st.list.length, pct=Math.round(st.ok/n*100), prev=best[st.g];
-    if(!prev||st.ok>prev.ok){ best[st.g]={ok:st.ok,n:n}; save(); }
+    if(!prev||prev.n!==n||st.ok>prev.ok){ best[st.g]={ok:st.ok,n:n}; save(); }
     var h='<div class="card"><h3>خلصت البوابة</h3><div class="khead"><span>نتيجتك</span><span>'+st.ok+' من '+n+' · '+pct+'%</span></div>';
     h+='<div class="bar"><i style="width:'+pct+'%"></i></div>';
     if(st.wrong.length) h+='<button class="btn ghost" id="kwrong" type="button">راجع الأسئلة اللي غلطت فيها ('+st.wrong.length+')</button>';
