@@ -385,7 +385,8 @@ var QDATA = [{"q": "حسب Webster، التفكير هو النشاط العقل
     function onScroll(){ if(!ticking){ ticking=true; window.requestAnimationFrame(updSticky); } }
     window.addEventListener('scroll',onScroll,{passive:true});
     window.addEventListener('resize',onScroll);
-    document.addEventListener('click',function(){ setTimeout(updSticky,60); },true);
+    document.addEventListener('click',function(){ setTimeout(updSticky,60); setTimeout(updSticky,420); },true);
+    window.addEventListener('scrollend',updSticky);
     updSticky();
     var boxes=document.querySelectorAll('.cpages');
     for(var b=0;b<boxes.length;b++){
