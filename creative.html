@@ -36,7 +36,9 @@ html{scroll-padding-top:104px}
 @media(max-width:400px){.cpager .cvids{padding:7px 8px;font-size:12px}}
 </style>
 <style id="sticky-css">
-.cpager{position:sticky;bottom:calc(var(--bnavH,0px) + 10px);z-index:25;background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:7px 9px;margin:0 0 14px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.cpager{background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:7px 9px;margin:0 0 14px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.cpager.stuck{position:fixed;left:12px;right:12px;bottom:calc(var(--bnavH,0px) + 8px);margin:0 auto;max-width:796px;width:auto;z-index:28}
+section.ch.pinned{padding-bottom:78px}
 .vidnote{background:var(--card2);border:1px dashed var(--line);border-radius:var(--r2);padding:11px 14px}
 .vidnote p{margin:0;font-size:13.5px;color:var(--mut)}
 @media(max-width:520px){.cpager{padding:6px 7px}}
@@ -362,6 +364,28 @@ var QDATA = [{"q": "حسب Webster، التفكير هو النشاط العقل
       document.documentElement.style.setProperty('--bnavH',hh+'px'); }
     setBnavH();
     window.addEventListener('resize',setBnavH);
+    var secs=[].slice.call(document.querySelectorAll('section.ch'));
+    var ticking=false;
+    function updSticky(){
+      ticking=false;
+      setBnavH();
+      var vh=window.innerHeight, mid=vh*0.5, chosen=null;
+      for(var i=0;i<secs.length;i++){
+        var s=secs[i], r=s.getBoundingClientRect();
+        if(r.height>vh*0.5 && r.top<=mid && r.bottom>=mid) chosen=s;
+      }
+      for(var j=0;j<secs.length;j++){
+        var sec=secs[j], pg=sec.querySelector('.cpager');
+        if(!pg) continue;
+        if(sec===chosen && !pg.classList.contains('stuck')){ pg.classList.add('stuck'); sec.classList.add('pinned'); }
+        else if(sec!==chosen && pg.classList.contains('stuck')){ pg.classList.remove('stuck'); sec.classList.remove('pinned'); }
+      }
+    }
+    function onScroll(){ if(!ticking){ ticking=true; window.requestAnimationFrame(updSticky); } }
+    window.addEventListener('scroll',onScroll,{passive:true});
+    window.addEventListener('resize',onScroll);
+    document.addEventListener('click',function(){ setTimeout(updSticky,60); },true);
+    updSticky();
     var boxes=document.querySelectorAll('.cpages');
     for(var b=0;b<boxes.length;b++){
       (function(box){
